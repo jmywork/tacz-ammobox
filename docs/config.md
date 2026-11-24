@@ -11,6 +11,7 @@
   "oneKeyPack": true,
   "boxStackSize": 64,
   "crateStackSize": 64,
+  "beltMaxStore": 0,
   "packerTicks": 5,
   "loaderTicks": 5,
   "capacityRounding": "round",
@@ -31,6 +32,7 @@
 | `oneKeyPack` | `true`（默认）：允许 `H` / `/taczammobox pack` 一键打包 |
 | `boxStackSize` | 盒子的最大堆叠，`1–64`，默认 `64`，需要重启 |
 | `crateStackSize` | 箱子的最大堆叠，`1–64`，默认 `64`，需要重启 |
+| `beltMaxStore` | 弹链（自动供弹弹链 / 供弹弹链）最多缓存多少发，`0` = 不限，默认 `0` |
 | `packerTicks` | 打包机每次操作耗时，单位 **tick**，默认 `5` |
 | `loaderTicks` | 装填机每次操作耗时，单位 **tick**，默认 `5` |
 | `capacityRounding` | 小数倍率取整方式：`round`（默认）/ `floor` / `ceil` |
@@ -111,6 +113,7 @@ The generated file contains `_comment_cn` / `_comment_en` and `_examples_cn` / `
   "oneKeyPack": true,
   "boxStackSize": 64,
   "crateStackSize": 64,
+  "beltMaxStore": 0,
   "packerTicks": 5,
   "loaderTicks": 5,
   "capacityRounding": "round",
@@ -131,6 +134,7 @@ The generated file contains `_comment_cn` / `_comment_en` and `_examples_cn` / `
 | `oneKeyPack` | `true` (default): allow `H` / `/taczammobox pack` |
 | `boxStackSize` | Maximum box stack size, `1–64`, default `64`; restart required |
 | `crateStackSize` | Maximum crate stack size, `1–64`, default `64`; restart required |
+| `beltMaxStore` | Rounds an ammo belt (both belt items) may cache, `0` = unlimited, default `0` |
 | `packerTicks` | Ticks per ammo packer operation, default `5` |
 | `loaderTicks` | Ticks per ammo loader operation, default `5` |
 | `capacityRounding` | Rounding for fractional multipliers: `round` (default), `floor` or `ceil` |

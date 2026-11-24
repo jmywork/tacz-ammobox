@@ -12,6 +12,7 @@ Ammo packaging for **Timeless and Classics Zero (TACZ)**: pack loose ammo into b
 中文: [README.md](README.md)
 
 Capacity API and data-driven config: [docs/api.md](docs/api.md).
+Satellite guns (easter egg): [docs/satellite.md](docs/satellite.md).
 
 ## Install
 
