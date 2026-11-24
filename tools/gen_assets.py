@@ -472,7 +472,9 @@ def base_model(kind: str, label_default: str, is_crate: bool):
 
 def dump(path: Path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # newline="\n": .gitattributes 声明 `* text=auto eol=lf`，Windows 默认会把 "\n" 写成 CRLF
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
 def dump_if_absent(path: Path, data):
