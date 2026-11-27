@@ -72,6 +72,11 @@ public final class ModItems {
         }
     }
 
+    /** Same halo as the easter rack, but it eats real ammo instead of firing for free. */
+    public static final DeferredItem<?> SATELLITE_RACK_UPKEEP = ITEMS.register("satellite_rack_upkeep",
+            () -> new com.taczammobox.item.SatelliteRackItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(1), true));
+
     private ModItems() {
     }
 
