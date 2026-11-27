@@ -161,7 +161,7 @@ public class SatelliteRackMenu extends AbstractContainerMenu {
         public void clearContent() {
             ListTag empty = new ListTag();
             for (int i = 0; i < SatelliteRackItem.SLOTS; i++) {
-                empty.add(ItemStack.EMPTY.save(net.minecraft.core.RegistryAccess.EMPTY, new CompoundTag()));
+                empty.add(new CompoundTag());
             }
             com.taczammobox.util.ItemData.put(this.rack, TAG_GUNS, empty);
         }

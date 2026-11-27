@@ -274,7 +274,11 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         // changes - not on every angle update.
         if (this.syncGun) {
             this.syncGun = false;
-            tag.put("Gun", gun().save(registries, new CompoundTag()));
+            // 1.21 refuses to encode an empty stack, and a sentry without a gun is normal.
+            var mounted = gun();
+            if (!mounted.isEmpty()) {
+                tag.put("Gun", mounted.save(registries, new CompoundTag()));
+            }
         }
         tag.putFloat("Gimbal", this.gimbal);
         tag.putFloat("Pitch", this.pitch);

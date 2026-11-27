@@ -118,7 +118,9 @@ public class SatelliteGunEntity extends Entity {
         if (this.owner != null) {
             tag.putUUID("Owner", this.owner);
         }
-        tag.put("Gun", this.getGun().save(this.level().registryAccess(), new CompoundTag()));
+        if (!this.getGun().isEmpty()) {
+            tag.put("Gun", this.getGun().save(this.level().registryAccess(), new CompoundTag()));
+        }
         tag.putInt("Slot", this.getSlotIndex());
         tag.putFloat("Roll", this.getRoll());
     }

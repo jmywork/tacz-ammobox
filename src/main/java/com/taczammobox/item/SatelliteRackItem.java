@@ -115,7 +115,9 @@ public class SatelliteRackItem extends Item {
         guns.set(slot, gun.isEmpty() ? ItemStack.EMPTY : gun.copy());
         ListTag list = new ListTag();
         for (ItemStack stack : guns) {
-            list.add(stack.save(net.minecraft.core.RegistryAccess.EMPTY, new CompoundTag()));
+            if (!stack.isEmpty()) {
+                list.add(stack.save(net.minecraft.core.RegistryAccess.EMPTY, new CompoundTag()));
+            }
         }
         CompoundTag tag = com.taczammobox.util.ItemData.tagOf(rack);
         tag.put(TAG_GUNS, list);
