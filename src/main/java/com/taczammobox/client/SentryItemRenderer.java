@@ -3,7 +3,6 @@ package com.taczammobox.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.taczammobox.TaczAmmoBoxMod;
-import com.taczammobox.item.SentryBlockItem;
 import com.taczammobox.client.model.SentryModel;
 import com.taczammobox.entity.SentryVariant;
 import net.minecraft.client.Minecraft;
@@ -39,8 +38,11 @@ public class SentryItemRenderer extends BlockEntityWithoutLevelRenderer {
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose,
                              MultiBufferSource buffers, int packedLight, int packedOverlay) {
-        SentryVariant variant = stack.getItem() instanceof SentryBlockItem item
-                ? item.variant() : SentryVariant.NEUTRAL;
+        SentryVariant variant = SentryVariant.NEUTRAL;
+        if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
+                && blockItem.getBlock() instanceof com.taczammobox.block.SentryBlock sentryBlock) {
+            variant = sentryBlock.variant();
+        }
 
         pose.pushPose();
         pose.translate(0.5D, 0.75D, 0.5D);
