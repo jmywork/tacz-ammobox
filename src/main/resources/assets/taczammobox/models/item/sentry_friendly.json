@@ -1,3 +1,3 @@
 {
-  "parent": "taczammobox:block/sentry_friendly"
+  "parent": "builtin/entity"
 }

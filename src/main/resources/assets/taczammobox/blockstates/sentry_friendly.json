@@ -1,7 +1,8 @@
 {
   "variants": {
-    "": {
-      "model": "taczammobox:block/sentry_friendly"
-    }
+    "facing=north": { "model": "taczammobox:block/sentry_particle_friendly" },
+    "facing=east": { "model": "taczammobox:block/sentry_particle_friendly", "y": 90 },
+    "facing=south": { "model": "taczammobox:block/sentry_particle_friendly", "y": 180 },
+    "facing=west": { "model": "taczammobox:block/sentry_particle_friendly", "y": 270 }
   }
 }
