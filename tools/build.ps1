@@ -45,8 +45,15 @@ if ($Version) {
     $perVersion = Join-Path $Instance ('versions\' + $Version + '\mods')
     if (Test-Path $perVersion) { $modsDirs.Add($perVersion) | Out-Null }
 }
+# the launcher moves mods between a shared folder and per-version folders, so probe both
+Get-ChildItem (Join-Path $Instance 'versions') -Directory -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match '1\.21' } |
+    ForEach-Object {
+        $p = Join-Path $_.FullName 'mods'
+        if ((Test-Path $p) -and -not $modsDirs.Contains($p)) { $modsDirs.Add($p) | Out-Null }
+    }
 $shared = Join-Path $Instance 'mods'
-if (Test-Path $shared) { $modsDirs.Add($shared) | Out-Null }
+if ((Test-Path $shared) -and -not $modsDirs.Contains($shared)) { $modsDirs.Add($shared) | Out-Null }
 if ($modsDirs.Count -eq 0) { throw "no mods folder found under $Instance" }
 
 # --- classpath ------------------------------------------------------------------
