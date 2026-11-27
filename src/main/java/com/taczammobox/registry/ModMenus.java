@@ -16,6 +16,12 @@ public final class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<SentryMenu>> SENTRY =
             MENUS.register("sentry", () -> IMenuTypeExtension.create(SentryMenu::new));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.taczammobox.menu.AmmoPackerMenu>> PACKER =
+            MENUS.register("ammo_packer", () -> IMenuTypeExtension.create(
+                    (id, inventory, buffer) -> new com.taczammobox.menu.AmmoPackerMenu(id, inventory,
+                            (com.taczammobox.block.AmmoPackerBlockEntity) inventory.player.level()
+                                    .getBlockEntity(buffer.readBlockPos()))));
+
     private ModMenus() {
     }
 

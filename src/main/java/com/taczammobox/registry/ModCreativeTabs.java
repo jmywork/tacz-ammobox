@@ -21,6 +21,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SENTRY_FRIENDLY.get());
                         output.accept(ModItems.SENTRY_NEUTRAL.get());
                         output.accept(ModItems.SENTRY_HOSTILE.get());
+                        output.accept(ModItems.PACKER.get());
                         ModItems.AMMO_BOXES.values().forEach(item -> output.accept(item.get()));
                     })
                     .build());

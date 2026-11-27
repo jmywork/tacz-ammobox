@@ -18,6 +18,10 @@ public final class ModBlockEntities {
                     ModBlocks.SENTRY_NEUTRAL.get(),
                     ModBlocks.SENTRY_HOSTILE.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.taczammobox.block.AmmoPackerBlockEntity>> PACKER =
+            BLOCK_ENTITIES.register("ammo_packer", () -> BlockEntityType.Builder.of(
+                    com.taczammobox.block.AmmoPackerBlockEntity::new, ModBlocks.PACKER.get()).build(null));
+
     private ModBlockEntities() {
     }
 

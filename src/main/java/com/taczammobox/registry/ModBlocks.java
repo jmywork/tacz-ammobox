@@ -18,6 +18,12 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> SENTRY_NEUTRAL = registerSentry("sentry_neutral", SentryVariant.NEUTRAL);
     public static final DeferredBlock<Block> SENTRY_HOSTILE = registerSentry("sentry_hostile", SentryVariant.HOSTILE);
 
+    public static final DeferredBlock<Block> PACKER = BLOCKS.register("ammo_packer",
+            () -> new com.taczammobox.block.AmmoPackerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F)
+                    .sound(SoundType.METAL)));
+
     private ModBlocks() {
     }
 

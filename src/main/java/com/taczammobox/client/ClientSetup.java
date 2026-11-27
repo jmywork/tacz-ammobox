@@ -37,6 +37,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.SENTRY.get(), SentryScreen::new);
+        event.register(ModMenus.PACKER.get(), com.taczammobox.client.AmmoPackerScreen::new);
     }
 
     @SubscribeEvent

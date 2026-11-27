@@ -27,6 +27,20 @@ public final class ModItems {
         }
     }
 
+    /** The box item for an ammo type, or null when that ammo has no packaged form. */
+    public static net.minecraft.world.item.Item box(net.minecraft.resources.ResourceLocation ammoId) {
+        var holder = AMMO_BOXES.get(ammoId);
+        return holder == null ? null : holder.get();
+    }
+
+    /** Crates are not ported yet, so this stays null until the crate item returns. */
+    public static net.minecraft.world.item.Item crate(net.minecraft.resources.ResourceLocation ammoId) {
+        return null;
+    }
+
+    public static final DeferredItem<?> PACKER =
+            ITEMS.registerSimpleBlockItem("ammo_packer", ModBlocks.PACKER);
+
     private ModItems() {
     }
 
