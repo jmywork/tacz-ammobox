@@ -84,16 +84,17 @@ public final class GeneratedRecipes {
 
         int written = 0;
         for (var type : AmmoTypes.all()) {
-            String ammo = type.ammoId().toString();
-            String box = TaczAmmoBoxMod.MOD_ID + ":box_" + type.itemName();
+                        String box = TaczAmmoBoxMod.MOD_ID + ":box_" + type.itemName();
             String crate = TaczAmmoBoxMod.MOD_ID + ":crate_" + type.itemName();
             int rounds = com.taczammobox.util.AmmoBoxHelper.roundsPerBox(type);
             if (rounds <= 0) {
                 continue;
             }
 
-            // loose ammo -> box
-            written += writeRecipe(recipes, type.itemName() + "_box_from_ammo", ammo, rounds, box, 1);
+            // TACZ ammo is one item with the ammo id in a data component, so it cannot be
+            // referenced as "tacz:<ammo>" in a plain ingredient; only our own crate -> box
+            // conversion is generated here.
+            var unusedRounds = rounds;
             // crate -> 9 boxes
             written += writeRecipe(recipes, type.itemName() + "_boxes_from_crate", crate, 1, box, 9);
         }
