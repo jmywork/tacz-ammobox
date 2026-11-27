@@ -21,6 +21,8 @@ public class TaczAmmoBoxMod {
 
     public TaczAmmoBoxMod(IEventBus modBus, ModContainer container) {
         LOGGER.info("[taczammobox] loading on 1.21.1 / NeoForge");
+        // the tier table has to exist before the attachment pack is written
+        com.taczammobox.util.AutoFireTier.init();
         try {
             com.taczammobox.registry.AmmoTypes.init();
         } catch (Throwable throwable) {
