@@ -712,7 +712,7 @@ public final class SatelliteRackManager {
             satellite.setLoggedInterval(interval);
             // One line per gun, so a report can compare the halo's cadence with the
             // gun's own rate instead of guessing whether the TACZ interval was used.
-            TaczAmmoBoxMod.LOGGER.info("[taczammobox] satellite {} cadence: {} tick(s) ~ {} RPM",
+            TaczAmmoBoxMod.LOGGER.debug("[taczammobox] satellite {} cadence: {} tick(s) ~ {} RPM",
                     gun.getGunId(gunStack), interval, 1200L / Math.max(1L, interval));
         }
         return interval;

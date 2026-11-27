@@ -52,7 +52,7 @@ public record SortPacket()  implements CustomPacketPayload {
         }
         LAST_SORT.put(player.getUUID(), now);
         int packed = AmmoBoxHelper.packLooseAmmo(player.level(), player);
-        TaczAmmoBoxMod.LOGGER.info("Pack key by {}: {} boxes", player.getGameProfile().getName(), packed);
+        TaczAmmoBoxMod.LOGGER.debug("Pack key by {}: {} boxes", player.getGameProfile().getName(), packed);
         if (player.containerMenu != null) {
             player.containerMenu.broadcastChanges();
         }

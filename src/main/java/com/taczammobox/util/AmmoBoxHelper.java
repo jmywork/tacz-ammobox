@@ -651,7 +651,7 @@ public final class AmmoBoxHelper {
             double ratio = findSimpleMultiplier(formula, detected, exactRatio);
             String keyBase = itemId + "#" + level + "#" + type.ammoId();
             if (!Double.isNaN(ratio)) {
-                TaczAmmoBoxMod.LOGGER.info(
+                TaczAmmoBoxMod.LOGGER.debug(
                         "Detected custom ammo box multiplier {} for {} (formula was {}, detected {})",
                         ratio, key, formula, detected);
                 if (isServerThread()) {
@@ -660,7 +660,7 @@ public final class AmmoBoxHelper {
             } else {
                 // The capacity is not a clean multiple of the formula (additive or
                 // mixed change); store the exact absolute value instead.
-                TaczAmmoBoxMod.LOGGER.info(
+                TaczAmmoBoxMod.LOGGER.debug(
                         "Detected custom ammo box capacity {} for {} (formula was {}, not a clean multiplier)",
                         detected, key, formula);
                 if (isServerThread()) {

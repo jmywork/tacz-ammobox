@@ -189,7 +189,7 @@ public final class WasteSettings {
         }
         BOX_MULTIPLIER.put(key, multiplier);
         save();
-        TaczAmmoBoxMod.LOGGER.info("Wrote detected ammo box multiplier {} = {}", key, multiplier);
+        TaczAmmoBoxMod.LOGGER.debug("Wrote detected ammo box multiplier {} = {}", key, multiplier);
     }
 
     public static java.util.Set<String> capacityKeys() {
@@ -207,7 +207,7 @@ public final class WasteSettings {
         }
         BOX_CAPACITY.put(key, capacity);
         save();
-        TaczAmmoBoxMod.LOGGER.info("Wrote detected ammo box capacity {} = {}", key, capacity);
+        TaczAmmoBoxMod.LOGGER.debug("Wrote detected ammo box capacity {} = {}", key, capacity);
     }
 
     public static void setBoxCapacity(String key, int capacity) {
