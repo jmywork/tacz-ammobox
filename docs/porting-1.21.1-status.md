@@ -56,3 +56,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build.ps1
 1. **启动验证**：看 `latest.log` 是否出现 `[taczammobox] loading on 1.21.1 / NeoForge` 且无 `Mod loading issue for: taczammobox`
 2. 通过后再移植 Mixin（逐个：先 `GunDataShootIntervalMixin`，最后动画/声音类）
 3. 最后重写配方生成器（输出数据包 JSON）
+
+## 第 32–35 轮补齐（2026-11-27）
+
+| 项 | 结果 |
+|---|---|
+| AutoFireTier / FeatureFlags | 原样编译通过，代码里的 true 占位全部改为真实配置 |
+| 弹药箱 crate | 每弹种一个方块 + BlockItem，25 个箱子配方恢复 |
+| Mixin ×10 | 目标类/方法先用 javap 在 TACZ 1.21.1 jar 里核对；配置 equired=false，注入失败只记日志 |
+| 生成式配方 | 改为写 JSON 数据包（1.21 配方 id 由路径决定） |
+| 当前规模 | 111 个源文件，605,707 字节 |
+| 剩余 | 仅实机验证 |
+
+注意：车万女仆 1.5.3 与 Sodium 0.8.14 存在 VertexBufferWriter API 冲突，测试本模组前需先移出女仆或升级它。
