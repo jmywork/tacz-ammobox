@@ -53,6 +53,61 @@ public class AmmoBoxItem extends Item implements PackagedAmmo {
                 AmmoBoxHelper.roundsPerBox(this.type)).withStyle(ChatFormatting.GRAY));
     }
 
+
+    /**
+     * Sneak + right click places a box pile; a plain right click falls through to the
+     * unpack action in {@link #use}.
+     */
+    @Override
+    public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+        var player = context.getPlayer();
+        if (player == null || !player.isShiftKeyDown()) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
+        var level = context.getLevel();
+        var clickedPos = context.getClickedPos();
+        var clicked = level.getBlockState(clickedPos);
+        var held = context.getItemInHand();
+
+        // stacking onto an existing pile of the same ammo
+        if (clicked.getBlock() instanceof com.taczammobox.block.AmmoBoxPileBlock
+                && level.getBlockEntity(clickedPos) instanceof com.taczammobox.block.AmmoBoxPileBlockEntity pile
+                && this.type.ammoId().equals(pile.getAmmoId())) {
+            int boxes = clicked.getValue(com.taczammobox.block.AmmoBoxPileBlock.BOXES);
+            if (boxes >= com.taczammobox.block.AmmoBoxPileBlock.MAX_BOXES) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            if (!level.isClientSide) {
+                level.setBlock(clickedPos,
+                        clicked.setValue(com.taczammobox.block.AmmoBoxPileBlock.BOXES, boxes + 1), 3);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
+                }
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        var placePos = clickedPos.relative(context.getClickedFace());
+        if (!level.getBlockState(placePos).canBeReplaced()
+                || !level.mayInteract(player, placePos)
+                || !player.mayUseItemAt(placePos, context.getClickedFace(), held)) {
+            return net.minecraft.world.InteractionResult.PASS;
+        }
+        if (!level.isClientSide) {
+            var pileState = com.taczammobox.registry.ModBlocks.BOX_PILE.get().defaultBlockState()
+                    .setValue(com.taczammobox.block.AmmoBoxPileBlock.FACING,
+                            player.getDirection().getOpposite());
+            level.setBlock(placePos, pileState, 3);
+            if (level.getBlockEntity(placePos) instanceof com.taczammobox.block.AmmoBoxPileBlockEntity pile) {
+                pile.setAmmoId(this.type.ammoId());
+            }
+            if (!player.getAbilities().instabuild) {
+                held.shrink(1);
+            }
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
