@@ -1,5 +1,61 @@
 # Changelog
 
+## 0.6.0-hotfix (2026-11-27)
+
+修复 0.6.0 发布后暴露的多人与渲染问题，功能与数值不变。
+
+### 多人
+
+- **其他玩家看不到枪**：枪只通过方块实体的 update tag 同步，而它此前仅在云台转动时发送。现在枪槽变化（放入 / 更换 / 取出）会立即触发方块更新
+- **白名单按玩家 UUID 记录**：之前只记录实体类型（`minecraft:player`），等于豁免全部玩家；现在右键玩家写入 UUID + 名字，只豁免该玩家，旧的整类条目仍被识别
+- **白名单仅对中立哨戒炮生效**，敌对哨戒炮不受影响
+- **FTB Teams 软兼容**：`compat/FtbTeamsCompat` 反射调用 `arePlayersInSameTeam(uuidA, uuidB)`；未安装时完全跳过，无硬依赖
+
+### 渲染
+
+- **背面剔除**：`entityCutoutNoCull` → 剔除背面；因模型 `scale(1,-1,1)` 使绕序反转，在几何烘焙时反转每个四边形顶点顺序保证剔除方向正确
+- **`solidModel` 配置项**（默认 `true`）：不透明模型改用 `entitySolid`，跳过逐片元 alpha 测试，出现黑边可关闭
+- **破坏粒子紫黑修复**：补上 `textures/block/sentry_*.png` 与三个变体的 particle 模型
+- **默认渲染距离**：炮台 32 格、枪 16 格（`rendering` 段可调）
+
+### 网络
+
+- 协议 **10 → 11**：0.6.0 发布时未提升协议，导致 0.5.0 客户端可连上 0.6.0 服务器却无法识别哨戒炮方块；本版修正，服务端与客户端需一起更新
+
+## 0.6.0 (2026-11-26)
+
+新增哨戒炮，把 TACZ 的枪装上炮台，并接入本模组的弹药体系。
+
+### 新内容
+
+- **哨戒炮**（`taczammobox:sentry_friendly` / `sentry_neutral` / `sentry_hostile`，中文名 友善 / 中立 / 敌对哨戒炮）：命名与行为对齐 Unturned 的 `Sentry` / `Sentry_Friendly` / `Sentry_Hostile`
+  - 界面三槽：枪、5 格弹药、白名单（仅中立使用）
+  - 目标规则：友善只打敌对生物；中立打一切活体但放过主人、同队、宠物与白名单；敌对打玩家与敌对生物、放过动物与村民
+  - **只在真正看得见的位置开火**：从枪口向目标碰撞箱的头 / 胸 / 腿 / 脚四点采样，取第一个无遮挡点，只露脚也能命中，且绝不隔墙锁定
+  - **命中精度**：写入 TACZ 同步瞄准键（`AIMING_PROGRESS_KEY` / `IS_AIMING_KEY`），使 `InaccuracyType` 判为瞄准状态；假玩家每 tick 位移清零避免被判为移动射击
+
+### 开火与供弹
+
+- 开火走 TACZ 原生 `IGunOperator.shoot()`，弹道、伤害、音效与玩家一致
+- **栓动枪自动拉栓**：`NEED_BOLT` / `IS_BOLTING` 时推弹入膛并清状态，按 `boltActionTime` 延迟
+- **自动换弹**：`NO_AMMO` 时按枪型分流——弹匣枪从弹药槽补到容量上限并推弹入膛；背包弹药枪（加特林）把发数转成 TACZ 散装弹塞进假玩家背包
+- 弹药来源：创造盒（无限、不动原件）、TACZ 弹药盒（扣发数）、盒装 / 箱装（拆解）、TACZ 散装弹
+
+### 枪声与提示音
+
+- 枪声走 TACZ「其他玩家开枪」路径：隐形的 `SentryAnchorEntity` 作为声源锚点，服务端发送 `ServerMessageSound`，客户端由 `EntityTrackingGunSoundInstance` 播放
+  - 关键约束：锚点实体**不能静音**（`canPlay()` 检查 `!isSilent()`），且必须是对客户端可见的 `LivingEntity`
+- 锁定 / 转火 / 脱锁三种提示音：转火带角度阈值与两级冷却；脱锁带 40 tick 保留窗口
+
+### 配置
+
+- 参数集中在 `config/taczammobox-sentry.json`，分组 `targeting` / `motion` / `audio` / `rendering`，每段带说明
+
+### 变更与清理
+
+- 方块、物品、方块实体、菜单、音效、语言键、配置文件与类名全链路统一为 `sentry`
+- 调试输出收进 `com.taczammobox.util.Debug.ON`（发布版 `false`，编译期剔除）
+
 ## 0.5.0 (2026-11-17)
 
 - 盒堆放置时跟随玩家朝向：新增 `facing` 水平四向方块状态（默认 north），方块实体渲染器同时旋转 2×3 的箱子排布与每只箱子的模型，带标签的一面朝向放置者；旧存档里已放置的盒堆保持原朝向，重新放置即可
