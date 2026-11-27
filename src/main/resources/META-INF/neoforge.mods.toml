@@ -30,3 +30,6 @@ description='''Ammo packaging and automated ammo-box filling for Timeless and Cl
     versionRange="[1.2.0,)"
     ordering="AFTER"
     side="BOTH"
+
+[[mixins]]
+config="taczammobox.mixins.json"

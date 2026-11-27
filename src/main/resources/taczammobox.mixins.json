@@ -1,0 +1,23 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.taczammobox.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbstractGunItemReloadMixin",
+    "AttachmentDataUtilsMixin",
+    "AttachmentsTagMixin",
+    "DeployerBlockEntityMixin",
+    "DeployerHandlerMixin",
+    "GunDataShootIntervalMixin",
+    "ModernKineticGunBoltMixin"
+  ],
+  "client": [
+    "AnimationStateMachineMixin",
+    "LocalPlayerShootChamberMixin",
+    "SoundPlayManagerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
