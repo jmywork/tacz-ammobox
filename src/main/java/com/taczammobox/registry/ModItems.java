@@ -33,9 +33,10 @@ public final class ModItems {
         return holder == null ? null : holder.get();
     }
 
-    /** Crates are not ported yet, so this stays null until the crate item returns. */
+    /** The crate item for an ammo type, or null when that ammo has no crate. */
     public static net.minecraft.world.item.Item crate(net.minecraft.resources.ResourceLocation ammoId) {
-        return null;
+        var holder = CRATES.get(ammoId);
+        return holder == null ? null : holder.get();
     }
 
     public static final DeferredItem<?> PACKER =
