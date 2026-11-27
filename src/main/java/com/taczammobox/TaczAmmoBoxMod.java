@@ -51,5 +51,7 @@ public class TaczAmmoBoxMod {
         ModEntities.register(modBus);
         ModMenus.register(modBus);
         ModCreativeTabs.register(modBus);
+        com.taczammobox.registry.ModSounds.register(modBus);
+        com.taczammobox.config.SentryConfig.load();
     }
 }

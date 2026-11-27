@@ -1,0 +1,26 @@
+{
+  "sentry_lock": {
+    "subtitle": "subtitles.taczammobox.sentry_lock",
+    "sounds": [
+      {
+        "name": "taczammobox:sentry_lock"
+      }
+    ]
+  },
+  "sentry_transfer": {
+    "subtitle": "subtitles.taczammobox.sentry_transfer",
+    "sounds": [
+      {
+        "name": "taczammobox:sentry_transfer"
+      }
+    ]
+  },
+  "sentry_unlock": {
+    "subtitle": "subtitles.taczammobox.sentry_unlock",
+    "sounds": [
+      {
+        "name": "taczammobox:sentry_unlock"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "taczammobox:block/sentry_particle_friendly"
+    }
+  }
+}

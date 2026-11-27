@@ -2,32 +2,44 @@
 
 ## Requirements / 需要
 
-- JDK 17
-- Gradle 8.1.1
-- Minecraft Forge 47.3.19 (Gradle will download it)
-- TACZ 1.1.8-hotfix2 jar
-- Optional compile-only jars:
-  - Jade 11.x
-  - WTHIT 8.x
-  - Curios 5.x
-  - JEI 15.x
+- JDK 17 —— 本机在 `D:\WorksTable\.tools\jdk-17.0.20.1+1`，**`java` 不在 PATH**，必须先设 `JAVA_HOME`
+- Gradle 8.1.1 —— 本机在 `D:\WorksTable\.tools\gradle-8.1.1`（IDEA 的「Gradle 分发」也要指到这里，Gradle 9 不被 ForgeGradle 6 支持）
+- Minecraft Forge 47.3.19（走 Gradle 缓存，本机可离线）
+- TACZ `1.20.1-1.2.0-hotfix` —— `libs/tacz-forge-1.20.1-1.2.0-hotfix.jar`，编译与运行都用它
+  （`libs/tacz-1.20.1-1.1.8-hotfix2.jar` 是 1.1.8 时代的旧依赖，`build.gradle` 已不再引用，留着只是存档）
+- 可选 compile-only：Jade 11.13.3、WTHIT 8.21.1、Curios 5.14.1、JEI 15.59.0.210
+- 可选运行时依赖（Create / Ponder / Flywheel）由 Gradle 从 `maven.createmod.net` 等仓库解析，已进本机缓存
 
 ## Steps / 步骤
 
-1. Put the TACZ jar and optional jars into `libs/`.
-   - `libs/tacz-1.20.1-1.1.8-hotfix2.jar`
-   - `libs/Jade-1.20.1-Forge-11.13.3.jar`
-   - `libs/wthit-1.20.1-forge-8.21.1.jar`
-   - `libs/curios-forge-5.14.1+1.20.1.jar`
-   - `libs/jei-1.20.1-forge-15.59.0.210.jar`
-2. Run:
+1. 依赖 jar 放 `libs/`（整个目录被 `.gitignore` 忽略，不进仓库）。
+   `libs/` 里另有 mixin 注解处理器离线需要的 `gson` / `guava` / `asm`，**不要删**。
+2. 构建：
 
-```bash
-gradle build
+```powershell
+$env:JAVA_HOME='D:\WorksTable\.tools\jdk-17.0.20.1+1'
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+& 'D:\WorksTable\.tools\gradle-8.1.1\bin\gradle.bat' -p 'D:\WorksTable\tacz-ammobox' build --no-daemon --offline --max-workers=1
 ```
 
-3. The jar is written to `build/libs/`.
+3. 产物在 `build/libs/taczammobox-1.20.1-<版本>.jar`。
 
-The `libs/*.jar` files are intentionally ignored by Git; they are local build dependencies, not redistributed.
+## 关于可复现性 / Reproducibility
 
-`libs/*.jar` 是本地编译依赖，已被 `.gitignore` 忽略，不随仓库分发。
+- 同一台机器连续两次 clean build：**字节数相同，SHA-256 不同**（jar 内 zip 时间戳）。
+  所以「构建一致」只能比字节数，别拿哈希比对；发布 jar 的哈希只用来核对下载下来的文件。
+- 实测 2026-11-24：`BUILD SUCCESSFUL in 44s`，647,562 字节，与 `release/0.5.0/` 的 jar 同字节数。
+
+## 本机工具链补充 / Local toolchain notes
+
+- 本机**没有安装 Python**（`where python` 只命中 Microsoft Store 的 0 字节别名），
+  所以 `tools/*.py`（资产生成、CF 封面等）要用 DSH 自带解释器：
+
+```powershell
+$py = 'C:\Users\jmy14\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
+& $py 'D:\WorksTable\tacz-ammobox\tools\gen_assets.py'
+```
+
+  该解释器带 Pillow / numpy。`tools/gen_assets.py` 写 JSON 时已显式用 `newline="\n"`，
+  否则 Windows 会写成 CRLF，与 `.gitattributes` 的 `* text=auto eol=lf` 打架。
+- 部署到测试实例前先确认没在跑游戏（替换运行中的 jar 会 `NoClassDefFoundError`）。

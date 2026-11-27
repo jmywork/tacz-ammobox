@@ -9,6 +9,7 @@ import com.taczammobox.item.AmmoBoxItem;
 import com.taczammobox.item.CrateBlockItem;
 import com.taczammobox.item.DynamicCrateBlockItem;
 import com.taczammobox.item.SatelliteRackItem;
+import com.taczammobox.entity.SentryVariant;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -35,6 +36,8 @@ public final class ModItems {
      * Hidden model anchors. Ammo types added through the config have no static
      * model file; the client fallback copies these baked models onto them.
      */
+    public static final RegistryObject<Item> ENTITY_WHITELIST =
+            ITEMS.register("entity_whitelist", () -> new com.taczammobox.item.EntityWhitelistItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> BOX_GENERIC =
             ITEMS.register("box_generic", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> CRATE_GENERIC =
@@ -63,6 +66,19 @@ public final class ModItems {
     public static final RegistryObject<Item> SATELLITE_RACK_UPKEEP =
             ITEMS.register("satellite_rack_upkeep",
                     () -> new SatelliteRackItem(new Item.Properties().stacksTo(1), true));
+
+    /** The three turrets: same body, different paint and different target rules. */
+    public static final RegistryObject<Item> SENTRY_FRIENDLY =
+            ITEMS.register("sentry_friendly",
+                    () -> new com.taczammobox.item.SentryBlockItem(ModBlocks.SENTRY_FRIENDLY.get(), SentryVariant.FRIENDLY, new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<Item> SENTRY_NEUTRAL =
+            ITEMS.register("sentry_neutral",
+                    () -> new com.taczammobox.item.SentryBlockItem(ModBlocks.SENTRY_NEUTRAL.get(), SentryVariant.NEUTRAL, new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<Item> SENTRY_HOSTILE =
+            ITEMS.register("sentry_hostile",
+                    () -> new com.taczammobox.item.SentryBlockItem(ModBlocks.SENTRY_HOSTILE.get(), SentryVariant.HOSTILE, new Item.Properties().stacksTo(1)));
 
 
     static {
