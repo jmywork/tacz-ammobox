@@ -15,6 +15,18 @@ public final class ModItems {
     public static final DeferredItem<?> SENTRY_HOSTILE =
             ITEMS.registerSimpleBlockItem("sentry_hostile", ModBlocks.SENTRY_HOSTILE);
 
+    /** One box item per ammo type declared in {@link AmmoTypes}. */
+    public static final java.util.Map<net.minecraft.resources.ResourceLocation,
+            net.neoforged.neoforge.registries.DeferredItem<?>> AMMO_BOXES = new java.util.LinkedHashMap<>();
+
+    static {
+        for (com.taczammobox.AmmoType type : AmmoTypes.all()) {
+            String name = type.itemName() + "_box";
+            AMMO_BOXES.put(type.ammoId(), ITEMS.register(name,
+                    () -> new com.taczammobox.item.AmmoBoxItem(type, new net.minecraft.world.item.Item.Properties())));
+        }
+    }
+
     private ModItems() {
     }
 

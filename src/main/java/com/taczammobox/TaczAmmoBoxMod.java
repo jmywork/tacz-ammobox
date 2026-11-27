@@ -21,6 +21,7 @@ public class TaczAmmoBoxMod {
 
     public TaczAmmoBoxMod(IEventBus modBus, ModContainer container) {
         LOGGER.info("[taczammobox] loading on 1.21.1 / NeoForge");
+        com.taczammobox.registry.AmmoTypes.init();
         ModBlocks.register(modBus);
         ModItems.register(modBus);
         ModBlockEntities.register(modBus);

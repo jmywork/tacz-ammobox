@@ -602,7 +602,18 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
                 setChanged();
                 continue;
             }
-            // TODO(1.21.1): packaged ammo boxes once their item is ported.
+            if (stack.getItem() instanceof com.taczammobox.item.PackagedAmmo packaged) {
+                if (!packaged.getType().ammoId().equals(ammoId)) {
+                    continue;
+                }
+                int rounds = com.taczammobox.util.AmmoBoxHelper.roundsPerBox(packaged.getType())
+                        * packaged.boxesPerItem();
+                int use = Math.min(need, rounds);
+                stack.shrink(1);
+                taken += use;
+                setChanged();
+                continue;
+            }
         }
         return taken;
     }
