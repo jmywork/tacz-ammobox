@@ -36,6 +36,19 @@ public final class ModBlocks {
                     .strength(2.0F)
                     .sound(SoundType.METAL)));
 
+    public static final DeferredBlock<Block> BOX_PILE = BLOCKS.register("box_pile",
+            () -> new com.taczammobox.block.AmmoBoxPileBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(0.8F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()));
+
+    public static final DeferredBlock<Block> DYNAMIC_CRATE = BLOCKS.register("crate_dynamic",
+            () -> new com.taczammobox.block.DynamicCrateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(1.2F)
+                    .sound(SoundType.WOOD)));
+
     private ModBlocks() {
     }
 

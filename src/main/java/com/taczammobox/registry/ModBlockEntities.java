@@ -30,6 +30,14 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("ammo_assembler", () -> BlockEntityType.Builder.of(
                     com.taczammobox.block.AmmoAssemblerBlockEntity::new, ModBlocks.ASSEMBLER.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.taczammobox.block.AmmoBoxPileBlockEntity>> BOX_PILE =
+            BLOCK_ENTITIES.register("box_pile", () -> BlockEntityType.Builder.of(
+                    com.taczammobox.block.AmmoBoxPileBlockEntity::new, ModBlocks.BOX_PILE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.taczammobox.block.DynamicCrateBlockEntity>> DYNAMIC_CRATE =
+            BLOCK_ENTITIES.register("crate_dynamic", () -> BlockEntityType.Builder.of(
+                    com.taczammobox.block.DynamicCrateBlockEntity::new, ModBlocks.DYNAMIC_CRATE.get()).build(null));
+
     private ModBlockEntities() {
     }
 
