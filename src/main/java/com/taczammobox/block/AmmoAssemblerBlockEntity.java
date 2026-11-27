@@ -248,7 +248,7 @@ public class AmmoAssemblerBlockEntity extends BlockEntity implements MenuProvide
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, AmmoAssemblerBlockEntity assembler) {
-        if (!true) {
+        if (!com.taczammobox.config.FeatureFlags.ammoFactory()) {
             return;
         }
         assembler.pushOutputs(level, pos);

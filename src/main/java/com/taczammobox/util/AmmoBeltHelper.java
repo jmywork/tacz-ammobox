@@ -59,7 +59,7 @@ public final class AmmoBeltHelper {
         if (event.getEntity().level().isClientSide || event.getEntity().isSpectator()) {
             return;
         }
-        if (!true) {
+        if (!com.taczammobox.config.FeatureFlags.belt()) {
             return;
         }
         feed(event.getEntity());

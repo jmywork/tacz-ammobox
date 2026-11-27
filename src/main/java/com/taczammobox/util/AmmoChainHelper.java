@@ -50,7 +50,7 @@ public final class AmmoChainHelper {
             return;
         }
         Player player = event.getEntity();
-        if (!true) {
+        if (!com.taczammobox.config.FeatureFlags.ammoChain()) {
             return;
         }
         boolean reloading = isReloading(player);

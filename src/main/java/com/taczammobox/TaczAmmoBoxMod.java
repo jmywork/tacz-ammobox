@@ -36,6 +36,7 @@ public class TaczAmmoBoxMod {
         ModCreativeTabs.register(modBus);
         modBus.addListener(this::registerCapabilities);
         com.taczammobox.network.ModNetwork.register(modBus);
+        com.taczammobox.config.FeatureFlags.load();
         com.taczammobox.config.WasteSettings.load();
         com.taczammobox.config.AmmoFactorySettings.load();
         com.taczammobox.config.SentryConfig.load();
