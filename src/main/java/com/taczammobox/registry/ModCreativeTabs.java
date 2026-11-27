@@ -29,6 +29,10 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.AMMO_CHAIN.get());
                 output.accept(ModItems.ASSEMBLER.get());
                 output.accept(ModItems.SATELLITE_RACK_UPKEEP.get());
+                output.accept(ModItems.ENTITY_WHITELIST.get());
+                output.accept(ModItems.SENTRY_FRIENDLY.get());
+                output.accept(ModItems.SENTRY_NEUTRAL.get());
+                output.accept(ModItems.SENTRY_HOSTILE.get());
                 // The craftable standard magazines sit with the machines.
                 for (AutoFireTier tier : AutoFireTier.all()) {
                     if (!tier.isEasterEgg()) {

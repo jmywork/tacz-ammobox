@@ -23,3 +23,6 @@ preview/
 *.iml
 .vscode/
 .DS_Store
+
+# Local source backups (developer only)
+docs/backup/

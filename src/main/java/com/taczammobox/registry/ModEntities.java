@@ -21,6 +21,17 @@ public final class ModEntities {
                     .updateInterval(2)
                     .build("taczammobox:satellite_gun"));
 
+
+    public static final RegistryObject<EntityType<com.taczammobox.entity.SentryAnchorEntity>> SENTRY_ANCHOR =
+            ENTITIES.register("sentry_anchor", () -> EntityType.Builder
+                    .<com.taczammobox.entity.SentryAnchorEntity>of(
+                            com.taczammobox.entity.SentryAnchorEntity::new, MobCategory.MISC)
+                    .sized(0.4F, 0.4F)
+                    .noSummon()
+                    .clientTrackingRange(32)
+                    .updateInterval(10)
+                    .build("taczammobox:sentry_anchor"));
+
     private ModEntities() {
     }
 

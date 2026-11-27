@@ -298,7 +298,7 @@ public class SatelliteGunEntity extends Entity {
     /**
      * TACZ needs a living entity that keeps a persistent shooter state (draw,
      * aim, heat, attachment cache), so every satellite owns one fake player and
-     * the manager ticks it along with the gun, the same way the sentry arm does.
+     * the manager ticks it along with the gun, the same way the sentry_neutral arm does.
      */
     public FakePlayer shooter(ServerLevel level) {
         if (this.shooter == null) {

@@ -16,9 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Skips TACZ's bolt script for tier magazines, but only for real players.
  *
  * <p>The player path removes the bolt gate that capped the fire rate into bursts. Other
- * shooters must keep the vanilla bolt behaviour: the sentry arm fires through a
+ * shooters must keep the vanilla bolt behaviour: the sentry_neutral arm fires through a
  * {@link FakePlayer} and waits for the bolt to finish after every manual-action shot, so
- * cancelling it there leaves the sentry stuck in its "bolting" state after one shot.</p>
+ * cancelling it there leaves the sentry_neutral stuck in its "bolting" state after one shot.</p>
  */
 @Mixin(ModernKineticGunItem.class)
 public abstract class ModernKineticGunBoltMixin {

@@ -1,0 +1,169 @@
+// Developer-only visualisation: paste these members back into SentryBlockEntity
+// and flip com.taczammobox.util.Debug.ON to true to use them.
+
+    // ------------------------------------------------------------------ aim debug
+
+    /**
+     * Draws two particle lines so the aiming can be seen in game:
+     * red  = muzzle -> the exposed point the turret picked,
+     * yellow = muzzle -> where the gimbal actually points.
+     */
+    private void drawAimLines(net.minecraft.server.level.ServerLevel level) {
+        var from = this.muzzlePos();
+        var target = this.target;
+        var red = new net.minecraft.core.particles.DustParticleOptions(
+                new org.joml.Vector3f(1.0F, 0.1F, 0.1F), 1.2F);
+        var yellow = new net.minecraft.core.particles.DustParticleOptions(
+                new org.joml.Vector3f(1.0F, 1.0F, 0.1F), 1.2F);
+
+        if (target != null) {
+            var aim = this.visibleAimPoint(target);
+            if (aim != null) {
+                drawLine(level, from, aim, red);
+                if (level.getGameTime() % 40L == 0L) {
+                    this.debug(
+                            "[TURRET AIML] from=({},{},{}) aim=({},{},{}) box=({},{}) gimbalYaw={} gimbalPitch={}",
+                            String.format("%.2f", from.x), String.format("%.2f", from.y), String.format("%.2f", from.z),
+                            String.format("%.2f", aim.x), String.format("%.2f", aim.y), String.format("%.2f", aim.z),
+                            String.format("%.2f", target.getY()),
+                            String.format("%.2f", target.getY() + target.getBbHeight()),
+                            Math.round(net.minecraft.util.Mth.wrapDegrees(this.gimbal)),
+                            String.format("%.1f", this.pitch));
+                }
+            }
+        }
+
+        // where the barrel actually points right now
+        double yawRad = Math.toRadians(-this.gimbal);
+        double pitchRad = Math.toRadians(-this.pitch);
+        double dx = Math.sin(yawRad) * Math.cos(pitchRad);
+        double dz = Math.cos(yawRad) * Math.cos(pitchRad);
+        double dy = Math.sin(pitchRad);
+        var alongBarrel = from.add(dx * 8.0D, dy * 8.0D, dz * 8.0D);
+        drawLine(level, from, alongBarrel, yellow);
+    }
+
+    private void drawLine(net.minecraft.server.level.ServerLevel level,
+                          net.minecraft.world.phys.Vec3 from,
+                          net.minecraft.world.phys.Vec3 to,
+                          net.minecraft.core.particles.ParticleOptions particle) {
+        double length = from.distanceTo(to);
+        int steps = Math.max(4, (int) (length * 2.0D));
+        for (int i = 1; i <= steps; i++) {
+            double t = (double) i / steps;
+            level.sendParticles(particle,
+                    from.x + (to.x - from.x) * t,
+                    from.y + (to.y - from.y) * t,
+                    from.z + (to.z - from.z) * t,
+                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+    }
+
+
+
+    @javax.annotation.Nullable
+    private com.taczammobox.entity.SentryAnchorEntity ownAnchor;
+
+    /** Keeps the invisible sound anchor at the muzzle. */
+    @javax.annotation.Nullable
+    private com.taczammobox.entity.SentryAnchorEntity anchor(net.minecraft.server.level.ServerLevel level) {
+        var from = this.muzzlePos();
+        if (this.ownAnchor == null || this.ownAnchor.isRemoved() || this.ownAnchor.level() != level) {
+            this.ownAnchor = com.taczammobox.registry.ModEntities.SENTRY_ANCHOR.get().create(level);
+            if (this.ownAnchor == null) {
+                return null;
+            }
+            this.ownAnchor.moveTo(from.x, from.y, from.z,
+                    net.minecraft.util.Mth.wrapDegrees(this.gimbal), this.pitch);
+            level.addFreshEntity(this.ownAnchor);
+        } else {
+            this.ownAnchor.moveTo(from.x, from.y, from.z,
+                    net.minecraft.util.Mth.wrapDegrees(this.gimbal), this.pitch);
+        }
+        return this.ownAnchor;
+    }
+
+    /** A TACZ loose-ammo item, used to build inventory ammo stacks. */
+    @javax.annotation.Nullable
+    private static net.minecraft.world.item.Item taczAmmoItem() {
+        for (var item : net.minecraftforge.registries.ForgeRegistries.ITEMS) {
+            if (item instanceof com.tacz.guns.api.item.IAmmo) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /** Moves rounds from the sentry slots into the shooter inventory as loose ammo. */
+    private int moveRoundsToShooter(net.minecraft.resources.ResourceLocation ammoId, int want) {
+        int rounds = this.drawRounds(ammoId, want);
+        if (rounds <= 0 || this.ownShooter == null) {
+            return 0;
+        }
+        var item = taczAmmoItem();
+        if (item == null) {
+            return 0;
+        }
+        int given = 0;
+        while (rounds > 0) {
+            int n = Math.min(64, rounds);
+            var stack = new net.minecraft.world.item.ItemStack(item, n);
+            var ammo = com.tacz.guns.api.item.IAmmo.getIAmmoOrNull(stack);
+            if (ammo == null) {
+                break;
+            }
+            ammo.setAmmoId(stack, ammoId);
+            if (!this.ownShooter.getInventory().add(stack)) {
+                break;
+            }
+            given += n;
+            rounds -= n;
+        }
+        return given;
+    }
+
+    /**
+     * Refills the gun from the ammo slots. Magazine guns get their magazine topped up
+     * (never past capacity); inventory-ammo guns such as the minigun get loose rounds
+     * pushed into the shooter inventory, which is where TACZ takes them from.
+     */
+    private void reloadFromSlots(net.minecraft.server.level.ServerLevel level,
+                                 net.minecraft.world.item.ItemStack gunStack,
+                                 com.tacz.guns.api.item.IGun gun,
+                                 net.minecraft.resources.ResourceLocation ammoId) {
+        if (gun.useInventoryAmmo(gunStack)) {
+            int moved = this.moveRoundsToShooter(ammoId, 128);
+            if (level.getGameTime() % 20L == 0L) {
+                this.debug("[RELOAD] inventory moved={}", moved);
+            }
+            return;
+        }
+
+        int capacity = 0;
+        var gunIndex = com.tacz.guns.api.TimelessAPI.getCommonGunIndex(gun.getGunId(gunStack));
+        if (gunIndex.isPresent()) {
+            capacity = Math.max(0, gunIndex.get().getGunData().getAmmoAmount());
+        }
+        int current = gun.getCurrentAmmoCount(gunStack);
+        int needed = capacity - current;
+        int got = needed > 0 ? this.drawRounds(ammoId, needed) : 0;
+        if (got > 0) {
+            gun.setCurrentAmmoCount(gunStack, Math.min(current + got, capacity));
+        }
+        if (!gun.hasBulletInBarrel(gunStack) && gun.getCurrentAmmoCount(gunStack) > 0) {
+            gun.reduceCurrentAmmoCount(gunStack);
+            gun.setBulletInBarrel(gunStack, true);
+        }
+        if (level.getGameTime() % 20L == 0L) {
+            this.debug("[RELOAD] magazine got={} now={}/{}",
+                    got, gun.getCurrentAmmoCount(gunStack), capacity);
+        }
+    }
+
+    /** Developer diagnostics: compiled away when {@link com.taczammobox.util.Debug#ON} is false. */
+    private void debug(String message, Object... args) {
+        if (com.taczammobox.util.Debug.ON) {
+            com.taczammobox.TaczAmmoBoxMod.LOGGER.info(message, args);
+        }
+    }
+

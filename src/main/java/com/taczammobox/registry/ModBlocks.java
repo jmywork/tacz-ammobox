@@ -7,6 +7,8 @@ import com.taczammobox.block.AmmoBoxPileBlock;
 import com.taczammobox.block.AmmoLoaderBlock;
 import com.taczammobox.block.AmmoPackerBlock;
 import com.taczammobox.block.CrateBlock;
+import com.taczammobox.block.SentryBlock;
+import com.taczammobox.entity.SentryVariant;
 import com.taczammobox.block.DynamicCrateBlock;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -55,6 +57,13 @@ public final class ModBlocks {
                     .strength(0.8F)
                     .sound(SoundType.WOOD)
                     .noOcclusion()));
+
+    public static final RegistryObject<Block> SENTRY_FRIENDLY = BLOCKS.register("sentry_friendly",
+            () -> new SentryBlock(SentryVariant.FRIENDLY, BlockBehaviour.Properties.of()));
+    public static final RegistryObject<Block> SENTRY_NEUTRAL = BLOCKS.register("sentry_neutral",
+            () -> new SentryBlock(SentryVariant.NEUTRAL, BlockBehaviour.Properties.of()));
+    public static final RegistryObject<Block> SENTRY_HOSTILE = BLOCKS.register("sentry_hostile",
+            () -> new SentryBlock(SentryVariant.HOSTILE, BlockBehaviour.Properties.of()));
 
     static {
         for (AmmoType type : AmmoTypes.all()) {

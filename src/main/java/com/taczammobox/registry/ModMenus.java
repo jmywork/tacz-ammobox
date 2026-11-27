@@ -5,6 +5,7 @@ import com.taczammobox.menu.AmmoAssemblerMenu;
 import com.taczammobox.menu.AmmoLoaderMenu;
 import com.taczammobox.menu.AmmoPackerMenu;
 import com.taczammobox.menu.SatelliteRackMenu;
+import com.taczammobox.menu.SentryMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -28,6 +29,9 @@ public final class ModMenus {
     public static final RegistryObject<MenuType<SatelliteRackMenu>> SATELLITE_RACK =
             MENUS.register("satellite_rack", () -> IForgeMenuType.create(
                     (id, inventory, buffer) -> new SatelliteRackMenu(id, inventory)));
+
+    public static final RegistryObject<MenuType<SentryMenu>> TURRET =
+            MENUS.register("sentry", () -> IForgeMenuType.create(SentryMenu::new));
 
     private ModMenus() {
     }
