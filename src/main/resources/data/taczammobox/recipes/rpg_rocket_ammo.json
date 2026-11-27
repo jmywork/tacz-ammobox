@@ -8,6 +8,10 @@
   "result": {
     "item": "tacz:ammo",
     "count": 6,
-    "nbt": "{AmmoId:\"tacz:rpg_rocket\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "AmmoId": "tacz:rpg_rocket"
+      }
+    }
   }
 }

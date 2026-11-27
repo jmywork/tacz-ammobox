@@ -8,6 +8,10 @@
   "result": {
     "item": "tacz:ammo",
     "count": 60,
-    "nbt": "{AmmoId:\"tacz:68x51fury\"}"
+    "components": {
+      "minecraft:custom_data": {
+        "AmmoId": "tacz:68x51fury"
+      }
+    }
   }
 }
