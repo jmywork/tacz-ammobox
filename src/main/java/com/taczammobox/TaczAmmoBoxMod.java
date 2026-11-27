@@ -27,6 +27,11 @@ public class TaczAmmoBoxMod {
             // a broken ammo table must not take the whole mod down
             LOGGER.error("[taczammobox] ammo type table failed to load", throwable);
         }
+        // TACZ scans <game dir>/tacz at startup, so the attachment pack must be on disk
+        // before the resource reload.
+        if (com.taczammobox.config.FeatureFlags.autoFire()) {
+            com.taczammobox.compat.AutoFirePack.install();
+        }
         ModBlocks.registerCrates();
         ModBlocks.register(modBus);
         ModItems.registerCrates();
