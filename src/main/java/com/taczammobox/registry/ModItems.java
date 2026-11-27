@@ -47,6 +47,12 @@ public final class ModItems {
     public static final DeferredItem<?> ASSEMBLER =
             ITEMS.registerSimpleBlockItem("ammo_assembler", ModBlocks.ASSEMBLER);
 
+    public static final DeferredItem<?> AMMO_BELT = ITEMS.register("ammo_belt",
+            () -> new com.taczammobox.item.AmmoBeltItem(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<?> AMMO_CHAIN = ITEMS.register("ammo_chain",
+            () -> new com.taczammobox.item.AmmoChainItem(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+
     private ModItems() {
     }
 
