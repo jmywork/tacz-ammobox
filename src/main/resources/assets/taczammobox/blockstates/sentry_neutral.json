@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "taczammobox:block/sentry_particle_neutral"
+      "model": "taczammobox:block/sentry_neutral"
     }
   }
 }

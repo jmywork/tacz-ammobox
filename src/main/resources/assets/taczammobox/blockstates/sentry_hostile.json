@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "taczammobox:block/sentry_particle_hostile"
+      "model": "taczammobox:block/sentry_hostile"
     }
   }
 }
