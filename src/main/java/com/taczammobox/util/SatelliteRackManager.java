@@ -817,7 +817,8 @@ public final class SatelliteRackManager {
         if (retryAt != null && now < retryAt) {
             return ItemStack.EMPTY;
         }
-        ItemStack found = ItemStack.EMPTY;
+        ItemStack found = com.taczammobox.compat.CuriosCompat.findCurio(player,
+                stack -> stack.getItem() instanceof com.taczammobox.item.SatelliteRackItem);
         if (found.isEmpty()) {
             RACK_RETRY.put(id, now + 10L);
         } else {

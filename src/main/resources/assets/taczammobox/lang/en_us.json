@@ -152,5 +152,9 @@
   "gui.taczammobox.sentry.whitelist": "Whitelist",
   "block.taczammobox.sentry_neutral": "Neutral Sentry",
   "block.taczammobox.sentry_friendly": "Friendly Sentry",
-  "block.taczammobox.sentry_hostile": "Hostile Sentry"
+  "block.taczammobox.sentry_hostile": "Hostile Sentry",
+  "container.taczammobox.ammo_packer": "Ammo Packer",
+  "container.taczammobox.ammo_loader": "Ammo Loader",
+  "container.taczammobox.ammo_assembler": "Ammo Assembler",
+  "item.taczammobox.box.rounds": "Holds %s rounds"
 }
