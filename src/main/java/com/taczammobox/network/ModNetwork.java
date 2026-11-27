@@ -1,43 +1,40 @@
 package com.taczammobox.network;
 
-import net.minecraft.core.BlockPos;
+import com.taczammobox.TaczAmmoBoxMod;
 import net.minecraft.server.level.ServerPlayer;
-
-import java.util.List;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * Client/server messages. The 1.20.1 implementation used SimpleChannel; NeoForge 1.21 wants
- * {@code CustomPacketPayload} records registered through {@code RegisterPayloadHandlersEvent}.
- * Until that port lands these are no-ops, so the hotkeys and config sync do nothing.
+ * Network entry point.
+ *
+ * <p>NeoForge 1.21 replaced {@code SimpleChannel} with {@code CustomPacketPayload} records
+ * registered through {@link RegisterPayloadHandlersEvent}. Only the settings sync is ported
+ * so far; the fill/sort/focus packets come back with the features that send them.</p>
  */
 public final class ModNetwork {
+    private static final String VERSION = "1";
+
     private ModNetwork() {
     }
 
-    public static void register() {
+    public static void register(IEventBus modBus) {
+        modBus.addListener(ModNetwork::registerPayloads);
     }
 
-    public static void sendFill() {
+    private static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(VERSION);
+        registrar.playToClient(SettingsPacket.TYPE, SettingsPacket.STREAM_CODEC,
+                SettingsPacket::handle);
     }
 
-    public static void sendFill(int slot, int containerId) {
-    }
-
-    public static void sendFocus(int entityId) {
-    }
-
-    public static void sendPack() {
-    }
-
-    public static void sendAssemblerTransfer(BlockPos pos, int index) {
-    }
-
+    /** Pushes the server settings to one player. */
     public static void sendSettings(ServerPlayer player) {
-    }
-
-    public static void sendConfig(ServerPlayer player) {
-    }
-
-    public static void sendConfigReply(List<String> types) {
+        PacketDistributor.sendToPlayer(player, new SettingsPacket(
+                com.taczammobox.config.WasteSettings.waste(),
+                com.taczammobox.config.WasteSettings.packerTicks(),
+                com.taczammobox.config.WasteSettings.loaderTicks()));
     }
 }
