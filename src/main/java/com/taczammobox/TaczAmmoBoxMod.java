@@ -1,9 +1,14 @@
 package com.taczammobox;
 
 import com.mojang.logging.LogUtils;
+import com.taczammobox.registry.ModAttributes;
+import com.taczammobox.registry.ModBlockEntities;
 import com.taczammobox.registry.ModBlocks;
 import com.taczammobox.registry.ModCreativeTabs;
+import com.taczammobox.registry.ModEntities;
 import com.taczammobox.registry.ModItems;
+import com.taczammobox.registry.ModMenus;
+import com.taczammobox.registry.ModSounds;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -18,6 +23,18 @@ public class TaczAmmoBoxMod {
         LOGGER.info("[taczammobox] loading on 1.21.1 / NeoForge");
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        ModBlockEntities.register(modBus);
+        ModEntities.register(modBus);
+        ModMenus.register(modBus);
+        ModSounds.register(modBus);
         ModCreativeTabs.register(modBus);
+        modBus.addListener(this::registerCapabilities);
+        com.taczammobox.config.SentryConfig.load();
+    }
+
+    private void registerCapabilities(net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                ModBlockEntities.SENTRY.get(),
+                (sentry, side) -> sentry);
     }
 }

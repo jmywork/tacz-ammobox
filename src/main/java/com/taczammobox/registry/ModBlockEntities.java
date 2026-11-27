@@ -1,0 +1,27 @@
+package com.taczammobox.registry;
+
+import com.taczammobox.TaczAmmoBoxMod;
+import com.taczammobox.block.SentryBlockEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, TaczAmmoBoxMod.MOD_ID);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SentryBlockEntity>> SENTRY =
+            BLOCK_ENTITIES.register("sentry", () -> BlockEntityType.Builder.of(SentryBlockEntity::new,
+                    ModBlocks.SENTRY_FRIENDLY.get(),
+                    ModBlocks.SENTRY_NEUTRAL.get(),
+                    ModBlocks.SENTRY_HOSTILE.get()).build(null));
+
+    private ModBlockEntities() {
+    }
+
+    public static void register(IEventBus modBus) {
+        BLOCK_ENTITIES.register(modBus);
+    }
+}

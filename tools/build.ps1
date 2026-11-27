@@ -66,7 +66,7 @@ foreach ($s in $sources) { $lines.Add('"' + (ToSlash $s.FullName) + '"') | Out-N
 $argFile = Join-Path $build 'javac-args.txt'
 [IO.File]::WriteAllLines($argFile, $lines, (New-Object System.Text.UTF8Encoding($false)))
 
-& (Join-Path $JavaHome 'bin\javac.exe') "@$argFile"
+& (Join-Path $JavaHome 'bin\javac.exe') '-J-Duser.language=en' '-J-Duser.country=US' "@$argFile"
 if ($LASTEXITCODE -ne 0) { throw "javac failed with $LASTEXITCODE" }
 
 if (Test-Path $res) { Copy-Item (Join-Path $res '*') $classes -Recurse -Force }
