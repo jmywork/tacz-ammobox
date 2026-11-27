@@ -34,11 +34,6 @@ public class CrateBlock extends Block {
     }
 
     @Override
-    protected com.mojang.serialization.MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
     }

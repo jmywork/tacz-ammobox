@@ -12,6 +12,10 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class ModBlocks {
+    /** One decorative crate block per built-in ammo type. */
+    public static final java.util.Map<net.minecraft.resources.ResourceLocation,
+            DeferredBlock<Block>> CRATES = new java.util.LinkedHashMap<>();
+
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TaczAmmoBoxMod.MOD_ID);
 
     public static final DeferredBlock<Block> SENTRY_FRIENDLY = registerSentry("sentry_friendly", SentryVariant.FRIENDLY);
@@ -58,6 +62,17 @@ public final class ModBlocks {
                 .strength(3.0F, 6.0F)
                 .sound(SoundType.METAL)
                 .noOcclusion()));
+    }
+
+    /** Called from the main class once the ammo table is known. */
+    public static void registerCrates() {
+        for (com.taczammobox.AmmoType type : AmmoTypes.all()) {
+            CRATES.put(type.ammoId(), BLOCKS.register("crate_" + type.itemName(),
+                    () -> new com.taczammobox.block.CrateBlock(type, BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.WOOD)
+                            .strength(1.2F)
+                            .sound(SoundType.WOOD))));
+        }
     }
 
     public static void register(IEventBus modBus) {

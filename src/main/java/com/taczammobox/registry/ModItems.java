@@ -57,6 +57,21 @@ public final class ModItems {
             () -> new com.taczammobox.item.SatelliteRackItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
+    public static final java.util.Map<net.minecraft.resources.ResourceLocation,
+            DeferredItem<?>> CRATES = new java.util.LinkedHashMap<>();
+
+    public static void registerCrates() {
+        for (com.taczammobox.AmmoType type : com.taczammobox.registry.AmmoTypes.all()) {
+            var block = com.taczammobox.registry.ModBlocks.CRATES.get(type.ammoId());
+            if (block == null) {
+                continue;
+            }
+            CRATES.put(type.ammoId(), ITEMS.register("crate_" + type.itemName(),
+                    () -> new com.taczammobox.item.CrateBlockItem(block.get(), type,
+                            new net.minecraft.world.item.Item.Properties())));
+        }
+    }
+
     private ModItems() {
     }
 

@@ -27,6 +27,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.AMMO_BELT.get());
                         output.accept(ModItems.AMMO_CHAIN.get());
                         output.accept(ModItems.SATELLITE_RACK.get());
+                        ModItems.CRATES.values().forEach(item -> output.accept(item.get()));
                         ModItems.AMMO_BOXES.values().forEach(item -> output.accept(item.get()));
                     })
                     .build());

@@ -27,7 +27,9 @@ public class TaczAmmoBoxMod {
             // a broken ammo table must not take the whole mod down
             LOGGER.error("[taczammobox] ammo type table failed to load", throwable);
         }
+        ModBlocks.registerCrates();
         ModBlocks.register(modBus);
+        ModItems.registerCrates();
         ModItems.register(modBus);
         ModBlockEntities.register(modBus);
         ModEntities.register(modBus);
