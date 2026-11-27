@@ -21,7 +21,7 @@ public final class ModItems {
 
     static {
         for (com.taczammobox.AmmoType type : AmmoTypes.all()) {
-            String name = type.itemName() + "_box";
+            String name = "box_" + type.itemName();
             AMMO_BOXES.put(type.ammoId(), ITEMS.register(name,
                     () -> new com.taczammobox.item.AmmoBoxItem(type, new net.minecraft.world.item.Item.Properties())));
         }
