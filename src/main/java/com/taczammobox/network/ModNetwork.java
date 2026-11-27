@@ -28,9 +28,24 @@ public final class ModNetwork {
         PayloadRegistrar registrar = event.registrar(VERSION);
         registrar.playToClient(SettingsPacket.TYPE, SettingsPacket.STREAM_CODEC,
                 SettingsPacket::handle);
+        registrar.playToServer(SortPacket.TYPE, SortPacket.STREAM_CODEC, SortPacket::handle);
         registrar.playToServer(FillPacket.TYPE, FillPacket.STREAM_CODEC, FillPacket::handle);
         registrar.playToServer(AssemblerTransferPacket.TYPE, AssemblerTransferPacket.STREAM_CODEC,
                 AssemblerTransferPacket::handle);
+    }
+
+    /** Fill from the main hand (no container slot). */
+    public static void sendFill() {
+        sendFill(-1, -1);
+    }
+
+    /** One-key packing of loose ammo into boxes. */
+    public static void sendPack() {
+        PacketDistributor.sendToServer(new SortPacket());
+    }
+
+    /** Focus ping for the satellite rack; the rack itself is not ported yet. */
+    public static void sendFocus(int entityId) {
     }
 
     /** Asks the server to fill the held item or the hovered slot. */
