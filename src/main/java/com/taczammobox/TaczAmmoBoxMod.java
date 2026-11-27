@@ -21,7 +21,12 @@ public class TaczAmmoBoxMod {
 
     public TaczAmmoBoxMod(IEventBus modBus, ModContainer container) {
         LOGGER.info("[taczammobox] loading on 1.21.1 / NeoForge");
-        com.taczammobox.registry.AmmoTypes.init();
+        try {
+            com.taczammobox.registry.AmmoTypes.init();
+        } catch (Throwable throwable) {
+            // a broken ammo table must not take the whole mod down
+            LOGGER.error("[taczammobox] ammo type table failed to load", throwable);
+        }
         ModBlocks.register(modBus);
         ModItems.register(modBus);
         ModBlockEntities.register(modBus);
