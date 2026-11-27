@@ -22,6 +22,12 @@ public final class AmmoBoxHelper {
     public static int capacity(com.tacz.guns.api.item.IAmmoBox box, net.minecraft.world.item.ItemStack stack,
                                AmmoType type) {
         int level = Math.max(0, box.getAmmoLevel(stack));
+        Integer override = com.taczammobox.config.WasteSettings.boxCapacity(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
+                level, type.ammoId());
+        if (override != null) {
+            return override;
+        }
         return roundsPerBox(type) * 3 * (level + 1);
     }
 

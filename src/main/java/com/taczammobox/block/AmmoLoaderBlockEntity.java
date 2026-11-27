@@ -38,7 +38,7 @@ public class AmmoLoaderBlockEntity extends BlockEntity implements MenuProvider {
     public static final int SLOT_BOX_OUT = 2;
     public static final int SLOT_FILTER = 3;
     public static int ticksPerOperation() {
-        return 20;
+        return com.taczammobox.config.WasteSettings.loaderTicks();
     }
 
     public enum SideMode {

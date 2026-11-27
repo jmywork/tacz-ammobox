@@ -30,6 +30,8 @@ public class TaczAmmoBoxMod {
         ModSounds.register(modBus);
         ModCreativeTabs.register(modBus);
         modBus.addListener(this::registerCapabilities);
+        com.taczammobox.config.WasteSettings.load();
+        com.taczammobox.config.AmmoFactorySettings.load();
         com.taczammobox.config.SentryConfig.load();
     }
 
