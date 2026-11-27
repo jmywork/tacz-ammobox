@@ -23,6 +23,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SENTRY_HOSTILE.get());
                         output.accept(ModItems.PACKER.get());
                         output.accept(ModItems.LOADER.get());
+                        output.accept(ModItems.ASSEMBLER.get());
                         ModItems.AMMO_BOXES.values().forEach(item -> output.accept(item.get()));
                     })
                     .build());

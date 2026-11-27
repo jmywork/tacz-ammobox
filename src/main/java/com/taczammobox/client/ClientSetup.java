@@ -39,6 +39,7 @@ public final class ClientSetup {
         event.register(ModMenus.SENTRY.get(), SentryScreen::new);
         event.register(ModMenus.PACKER.get(), com.taczammobox.client.AmmoPackerScreen::new);
         event.register(ModMenus.LOADER.get(), com.taczammobox.client.AmmoLoaderScreen::new);
+        event.register(ModMenus.ASSEMBLER.get(), com.taczammobox.client.AmmoAssemblerScreen::new);
     }
 
     @SubscribeEvent

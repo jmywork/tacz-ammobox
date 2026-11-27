@@ -30,6 +30,12 @@ public final class ModBlocks {
                     .strength(2.0F)
                     .sound(SoundType.METAL)));
 
+    public static final DeferredBlock<Block> ASSEMBLER = BLOCKS.register("ammo_assembler",
+            () -> new com.taczammobox.block.AmmoAssemblerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F)
+                    .sound(SoundType.METAL)));
+
     private ModBlocks() {
     }
 

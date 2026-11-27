@@ -28,6 +28,17 @@ public final class ModMenus {
                             (com.taczammobox.block.AmmoLoaderBlockEntity) inventory.player.level()
                                     .getBlockEntity(buffer.readBlockPos()))));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.taczammobox.menu.AmmoAssemblerMenu>> ASSEMBLER =
+            MENUS.register("ammo_assembler", () -> IMenuTypeExtension.create(
+                    (id, inventory, buffer) -> {
+                        var be = inventory.player.level().getBlockEntity(buffer.readBlockPos());
+                        if (be instanceof com.taczammobox.block.AmmoAssemblerBlockEntity assembler) {
+                            return new com.taczammobox.menu.AmmoAssemblerMenu(id, inventory, assembler,
+                                    assembler.getData());
+                        }
+                        return null;
+                    }));
+
     private ModMenus() {
     }
 
