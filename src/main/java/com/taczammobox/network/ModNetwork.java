@@ -28,6 +28,21 @@ public final class ModNetwork {
         PayloadRegistrar registrar = event.registrar(VERSION);
         registrar.playToClient(SettingsPacket.TYPE, SettingsPacket.STREAM_CODEC,
                 SettingsPacket::handle);
+        registrar.playToServer(FillPacket.TYPE, FillPacket.STREAM_CODEC, FillPacket::handle);
+        registrar.playToServer(AssemblerTransferPacket.TYPE, AssemblerTransferPacket.STREAM_CODEC,
+                AssemblerTransferPacket::handle);
+    }
+
+    /** Asks the server to fill the held item or the hovered slot. */
+    public static void sendFill(int slot, int containerId) {
+        PacketDistributor.sendToServer(new FillPacket(slot, containerId));
+    }
+
+    /** Asks the server to move one assembler recipe's ingredients into the machine. */
+    public static void sendAssemblerTransfer(net.minecraft.core.BlockPos pos,
+                                             net.minecraft.resources.ResourceLocation recipeId,
+                                             boolean maxTransfer) {
+        PacketDistributor.sendToServer(new AssemblerTransferPacket(pos, recipeId, maxTransfer));
     }
 
     /** Pushes the server settings to one player. */
