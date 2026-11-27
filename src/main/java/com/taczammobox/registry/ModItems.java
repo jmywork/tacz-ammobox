@@ -53,6 +53,10 @@ public final class ModItems {
     public static final DeferredItem<?> AMMO_CHAIN = ITEMS.register("ammo_chain",
             () -> new com.taczammobox.item.AmmoChainItem(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
 
+    public static final DeferredItem<?> SATELLITE_RACK = ITEMS.register("satellite_rack",
+            () -> new com.taczammobox.item.SatelliteRackItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+
     private ModItems() {
     }
 

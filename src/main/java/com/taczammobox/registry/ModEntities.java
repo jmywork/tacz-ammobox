@@ -22,6 +22,15 @@ public final class ModEntities {
                     .updateInterval(10)
                     .build(TaczAmmoBoxMod.MOD_ID + ":sentry_anchor"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.taczammobox.entity.SatelliteGunEntity>> SATELLITE_GUN =
+            ENTITIES.register("satellite_gun", () -> EntityType.Builder
+                    .<com.taczammobox.entity.SatelliteGunEntity>of(
+                            com.taczammobox.entity.SatelliteGunEntity::new, MobCategory.MISC)
+                    .sized(0.7F, 0.7F)
+                    .clientTrackingRange(10)
+                    .updateInterval(2)
+                    .build(TaczAmmoBoxMod.MOD_ID + ":satellite_gun"));
+
     private ModEntities() {
     }
 

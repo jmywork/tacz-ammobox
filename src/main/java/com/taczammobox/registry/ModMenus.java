@@ -39,6 +39,10 @@ public final class ModMenus {
                         return null;
                     }));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.taczammobox.menu.SatelliteRackMenu>> SATELLITE_RACK =
+            MENUS.register("satellite_rack", () -> IMenuTypeExtension.create(
+                    (id, inventory, buffer) -> new com.taczammobox.menu.SatelliteRackMenu(id, inventory)));
+
     private ModMenus() {
     }
 

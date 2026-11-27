@@ -27,6 +27,8 @@ public final class ClientSetup {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.SENTRY.get(), SentryBlockRenderer::new);
         event.registerEntityRenderer(ModEntities.SENTRY_ANCHOR.get(), SentryAnchorRenderer::new);
+        event.registerEntityRenderer(ModEntities.SATELLITE_GUN.get(),
+                com.taczammobox.client.SatelliteGunRenderer::new);
     }
 
     @SubscribeEvent
@@ -40,6 +42,8 @@ public final class ClientSetup {
         event.register(ModMenus.PACKER.get(), com.taczammobox.client.AmmoPackerScreen::new);
         event.register(ModMenus.LOADER.get(), com.taczammobox.client.AmmoLoaderScreen::new);
         event.register(ModMenus.ASSEMBLER.get(), com.taczammobox.client.AmmoAssemblerScreen::new);
+        event.register(ModMenus.SATELLITE_RACK.get(),
+                com.taczammobox.client.SatelliteRackScreen::new);
     }
 
     @SubscribeEvent
