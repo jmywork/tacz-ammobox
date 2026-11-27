@@ -83,7 +83,7 @@ public final class AmmoBeltHelper {
         // Tier magazines hold more than the gun's stock ammo_amount; the belt must fill up
         // to the real capacity or it would stop feeding once the stock number is reached.
         int magazine = data.getAmmoAmount();
-        com.taczammobox.util.AutoFireTier tier = null;
+        AutoFireTier tier = AutoFireTier.of(gunStack);
         if (tier != null && tier.isInfinite()) {
             // Infinite magazines never spend a round, so there is nothing for the belt to
             // do; returning here also keeps it from trying to fill up to a bigger number.

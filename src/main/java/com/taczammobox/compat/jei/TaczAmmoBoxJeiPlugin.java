@@ -23,7 +23,7 @@ public final class TaczAmmoBoxJeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var helper = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(new PackerCategory(helper), new LoaderCategory(helper),
-                new AssemblerCategory(helper));
+                new AssemblerCategory(helper), new AutoFireCategory(helper));
     }
 
     @Override
@@ -31,7 +31,7 @@ public final class TaczAmmoBoxJeiPlugin implements IModPlugin {
         registration.addRecipes(PackerCategory.TYPE, PackerCategory.recipes());
         registration.addRecipes(LoaderCategory.TYPE, LoaderCategory.recipes());
         registration.addRecipes(AssemblerCategory.TYPE, AssemblerCategory.recipes());
-        // The auto-fire tier table is still parked, so its JEI page is disabled for now.
+        registration.addRecipes(AutoFireCategory.TYPE, AutoFireCategory.recipes());
         registration.addIngredientInfo(ModItems.AMMO_CHAIN.get(),
                 net.minecraft.network.chat.Component.translatable("jei.taczammobox.ammo_chain.info1"),
                 net.minecraft.network.chat.Component.translatable("jei.taczammobox.ammo_chain.info2"));
