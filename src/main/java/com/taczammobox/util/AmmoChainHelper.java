@@ -270,6 +270,7 @@ public final class AmmoChainHelper {
                 }
             }
         }
+        com.taczammobox.compat.CuriosCompat.addEquipped(player, handlers);
         return handlers;
     }
 }

@@ -178,7 +178,7 @@ public final class AmmoBeltHelper {
         if (retryAt != null && now < retryAt) {
             return ItemStack.EMPTY;
         }
-        ItemStack found = ItemStack.EMPTY;
+        ItemStack found = com.taczammobox.compat.CuriosCompat.findCurio(player, stack -> stack.getItem() instanceof com.taczammobox.item.AmmoBeltItem);
         if (found.isEmpty()) {
             CURIO_RETRY.put(id, now + CURIO_RETRY_TICKS);
         } else {
@@ -238,6 +238,7 @@ public final class AmmoBeltHelper {
         if (ModList.get().isLoaded("curios")) {
             
         }
+        com.taczammobox.compat.CuriosCompat.addEquipped(player, handlers);
         return handlers;
     }
 }
