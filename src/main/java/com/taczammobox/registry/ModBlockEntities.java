@@ -22,6 +22,10 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("ammo_packer", () -> BlockEntityType.Builder.of(
                     com.taczammobox.block.AmmoPackerBlockEntity::new, ModBlocks.PACKER.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.taczammobox.block.AmmoLoaderBlockEntity>> LOADER =
+            BLOCK_ENTITIES.register("ammo_loader", () -> BlockEntityType.Builder.of(
+                    com.taczammobox.block.AmmoLoaderBlockEntity::new, ModBlocks.LOADER.get()).build(null));
+
     private ModBlockEntities() {
     }
 

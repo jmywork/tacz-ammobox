@@ -18,6 +18,13 @@ public final class AmmoBoxHelper {
     private AmmoBoxHelper() {
     }
 
+    /** Rounds a TACZ ammo box of the given tier can hold. */
+    public static int capacity(com.tacz.guns.api.item.IAmmoBox box, net.minecraft.world.item.ItemStack stack,
+                               AmmoType type) {
+        int level = Math.max(0, box.getAmmoLevel(stack));
+        return roundsPerBox(type) * 3 * (level + 1);
+    }
+
     public static int roundsPerBox(AmmoType type) {
         return TimelessAPI.getCommonAmmoIndex(type.ammoId())
                 .map(CommonAmmoIndex::getStackSize)

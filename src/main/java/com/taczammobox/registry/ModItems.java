@@ -41,6 +41,9 @@ public final class ModItems {
     public static final DeferredItem<?> PACKER =
             ITEMS.registerSimpleBlockItem("ammo_packer", ModBlocks.PACKER);
 
+    public static final DeferredItem<?> LOADER =
+            ITEMS.registerSimpleBlockItem("ammo_loader", ModBlocks.LOADER);
+
     private ModItems() {
     }
 

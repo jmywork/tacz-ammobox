@@ -22,6 +22,12 @@ public final class ModMenus {
                             (com.taczammobox.block.AmmoPackerBlockEntity) inventory.player.level()
                                     .getBlockEntity(buffer.readBlockPos()))));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.taczammobox.menu.AmmoLoaderMenu>> LOADER =
+            MENUS.register("ammo_loader", () -> IMenuTypeExtension.create(
+                    (id, inventory, buffer) -> new com.taczammobox.menu.AmmoLoaderMenu(id, inventory,
+                            (com.taczammobox.block.AmmoLoaderBlockEntity) inventory.player.level()
+                                    .getBlockEntity(buffer.readBlockPos()))));
+
     private ModMenus() {
     }
 

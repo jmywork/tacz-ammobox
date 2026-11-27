@@ -24,6 +24,12 @@ public final class ModBlocks {
                     .strength(2.0F)
                     .sound(SoundType.METAL)));
 
+    public static final DeferredBlock<Block> LOADER = BLOCKS.register("ammo_loader",
+            () -> new com.taczammobox.block.AmmoLoaderBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F)
+                    .sound(SoundType.METAL)));
+
     private ModBlocks() {
     }
 
