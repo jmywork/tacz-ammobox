@@ -14,13 +14,13 @@
 
 ### 新内容：FE 能量（默认关闭）
 
-- 三台机器与三个哨戒炮接入 Forge Energy：机器加工时按 tick 扣电，炮台按发扣电；配置在 	aczammobox-common.toml 的 [features] energy，默认 alse
+- 三台机器与三个哨戒炮接入 Forge Energy：机器加工时按 tick 扣电，炮台按发扣电；配置在 taczammobox-common.toml 的 [features] energy，默认 false
 - 每个方块在 [energy.machines.*] / [energy.sentries.*] 里单独配置 capacity、per_tick / per_shot
 - 没电时机器进度暂停、炮台不开火；能量缓冲写进方块实体存档
 
 ### 配置系统
 
-- 设置类配置改为 Forge 风格的 	aczammobox-common.toml（双语注释、分节），/taczammobox reload 仍可热重载
+- 设置类配置改为 Forge 风格的 taczammobox-common.toml（双语注释、分节），/taczammobox reload 仍可热重载
 - 数据类（自动击发等级表、弹种定义、装配配方）继续保留 JSON
 
 ### 修复
