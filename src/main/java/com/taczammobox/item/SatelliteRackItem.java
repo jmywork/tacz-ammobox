@@ -74,6 +74,7 @@ public class SatelliteRackItem extends Item {
             ammo.putInt(ammoId.toString(), next);
         }
         tag.put(TAG_AMMO, ammo);
+        com.taczammobox.util.ItemData.setTag(rack, tag);
     }
 
     public static int cachedTypes(ItemStack rack) {
@@ -124,6 +125,8 @@ public class SatelliteRackItem extends Item {
         // Bumped on every edit so the server tick can cache the deserialised list
         // instead of rebuilding ten ItemStacks every tick.
         tag.putInt(TAG_GUNS_VERSION, tag.getInt(TAG_GUNS_VERSION) + 1);
+        // 1.21 returned a copy above; persist it or the rack keeps no guns at all.
+        com.taczammobox.util.ItemData.setTag(rack, tag);
     }
 
     /** Monotonic counter bumped by {@link #setGun}; 0 means the list never changed. */
@@ -164,14 +167,13 @@ public class SatelliteRackItem extends Item {
     }
 
     public static void setFocus(ItemStack rack, UUID uuid) {
+        CompoundTag tag = com.taczammobox.util.ItemData.tagOf(rack);
         if (uuid == null) {
-            CompoundTag tag = com.taczammobox.util.ItemData.tagOf(rack);
-            if (tag != null) {
-                tag.remove(TAG_FOCUS);
-            }
-            return;
+            tag.remove(TAG_FOCUS);
+        } else {
+            tag.putUUID(TAG_FOCUS, uuid);
         }
-        com.taczammobox.util.ItemData.tagOf(rack).putUUID(TAG_FOCUS, uuid);
+        com.taczammobox.util.ItemData.setTag(rack, tag);
     }
 
     public static boolean isGun(ItemStack stack) {

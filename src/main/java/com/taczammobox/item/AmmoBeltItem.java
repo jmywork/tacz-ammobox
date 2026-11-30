@@ -43,6 +43,9 @@ public class AmmoBeltItem extends Item {
         CompoundTag tag = com.taczammobox.util.ItemData.tagOf(belt);
         tag.putString(TAG_AMMO, ammoId.toString());
         tag.putInt(TAG_ROUNDS, Math.max(0, rounds));
+        // tagOf() hands back a copy in 1.21; without writing it back the belt never keeps
+        // its rounds and every feed cycle pulls a fresh package.
+        com.taczammobox.util.ItemData.setTag(belt, tag);
     }
 
     public static void clearStore(ItemStack belt) {
@@ -50,6 +53,7 @@ public class AmmoBeltItem extends Item {
         if (tag != null) {
             tag.remove(TAG_AMMO);
             tag.remove(TAG_ROUNDS);
+            com.taczammobox.util.ItemData.setTag(belt, tag);
         }
     }
 
