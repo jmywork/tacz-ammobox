@@ -249,87 +249,65 @@ public final class WasteSettings {
     }
 
     public static void load() {
-        Path file = file();
-        try {
-            if (!Files.exists(file)) {
-                save();
-                return;
-            }
-            JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
-            if (root.has("waste")) {
-                waste = root.get("waste").getAsBoolean();
-            } else if (root.has("crateWaste")) {
-                // Migrate the old split setting: the crate value was the useful default.
-                waste = root.get("crateWaste").getAsBoolean();
-            } else if (root.has("boxWaste")) {
-                waste = root.get("boxWaste").getAsBoolean();
-            }
-            packerTicks = clampTicks(root.has("packerTicks") ? root.get("packerTicks").getAsInt() : DEFAULT_TICKS);
-            loaderTicks = clampTicks(root.has("loaderTicks") ? root.get("loaderTicks").getAsInt() : DEFAULT_TICKS);
-            if (root.has("autoRefill")) {
-                autoRefill = root.get("autoRefill").getAsBoolean();
-            }
-            if (root.has("oneKeyPack")) {
-                oneKeyPack = root.get("oneKeyPack").getAsBoolean();
-            }
-            beltMaxStore = root.has("beltMaxStore") ? Math.max(0, root.get("beltMaxStore").getAsInt()) : 0;
-            boxStackSize = clampStack(root.has("boxStackSize")
-                    ? root.get("boxStackSize").getAsInt() : 64);
-            crateStackSize = clampStack(root.has("crateStackSize")
-                    ? root.get("crateStackSize").getAsInt() : 64);
-            if (root.has("capacityRounding")) {
-                String mode = root.get("capacityRounding").getAsString();
-                if (mode.equals("round") || mode.equals("floor") || mode.equals("ceil")) {
-                    capacityRounding = mode;
+        TomlConfig config = ConfigFile.load();
+        waste = config.getBool("filling.waste", waste);
+        autoRefill = config.getBool("filling.auto_refill", autoRefill);
+        oneKeyPack = config.getBool("filling.one_key_pack", oneKeyPack);
+        packerTicks = clampTicks(config.getInt("machines.packer_ticks", DEFAULT_TICKS));
+        loaderTicks = clampTicks(config.getInt("machines.loader_ticks", DEFAULT_TICKS));
+        beltMaxStore = Math.max(0, config.getInt("items.belt_max_store", beltMaxStore));
+        boxStackSize = clampStack(config.getInt("items.box_stack_size", boxStackSize));
+        crateStackSize = clampStack(config.getInt("items.crate_stack_size", crateStackSize));
+        String rounding = config.getString("filling.capacity_rounding", capacityRounding);
+        if (rounding.equals("round") || rounding.equals("floor") || rounding.equals("ceil")) {
+            capacityRounding = rounding;
+        }
+        java.util.List<String> priority = config.getStringList("filling.box_priority", java.util.List.of());
+        if (!priority.isEmpty()) {
+            java.util.List<String> parsed = new ArrayList<>();
+            for (String token : priority) {
+                if (BOX_PRIORITY_OPTIONS.contains(token) && !parsed.contains(token)) {
+                    parsed.add(token);
                 }
             }
-            if (root.has("boxPriority") && root.get("boxPriority").isJsonArray()) {
-                List<String> parsed = new ArrayList<>();
-                for (var element : root.getAsJsonArray("boxPriority")) {
-                    String token = element.getAsString();
-                    if (BOX_PRIORITY_OPTIONS.contains(token) && !parsed.contains(token)) {
-                        parsed.add(token);
+            if (!parsed.isEmpty()) {
+                for (String option : BOX_PRIORITY_OPTIONS) {
+                    if (!parsed.contains(option)) {
+                        parsed.add(option);
                     }
                 }
-                if (!parsed.isEmpty()) {
-                    for (String option : BOX_PRIORITY_OPTIONS) {
-                        if (!parsed.contains(option)) {
-                            parsed.add(option);
-                        }
-                    }
-                    boxPriority = parsed;
-                }
+                boxPriority = parsed;
             }
-            BOX_CAPACITY.clear();
-            BOX_MULTIPLIER.clear();
-            if (root.has("ammoBoxCapacity") && root.get("ammoBoxCapacity").isJsonObject()) {
-                for (var entry : root.getAsJsonObject("ammoBoxCapacity").entrySet()) {
-                    try {
-                        int capacity = entry.getValue().getAsInt();
-                        if (capacity > 0) {
-                            BOX_CAPACITY.put(entry.getKey(), capacity);
-                        }
-                    } catch (RuntimeException ignored) {
-                        // Ignore malformed single entries; the rest still load.
-                    }
-                }
+        }
+        BOX_CAPACITY.clear();
+        BOX_MULTIPLIER.clear();
+        for (String entry : config.getStringList("capacity.overrides", java.util.List.of())) {
+            int split = entry.lastIndexOf('=');
+            if (split <= 0) {
+                continue;
             }
-            if (root.has("ammoBoxCapacityMultiplier") && root.get("ammoBoxCapacityMultiplier").isJsonObject()) {
-                for (var entry : root.getAsJsonObject("ammoBoxCapacityMultiplier").entrySet()) {
-                    try {
-                        double multiplier = entry.getValue().getAsDouble();
-                        if (Double.isFinite(multiplier) && multiplier > 0) {
-                            BOX_MULTIPLIER.put(entry.getKey(), multiplier);
-                        }
-                    } catch (RuntimeException ignored) {
-                        // Ignore malformed single entries; the rest still load.
-                    }
+            try {
+                int capacity = Integer.parseInt(entry.substring(split + 1).trim());
+                if (capacity > 0) {
+                    BOX_CAPACITY.put(entry.substring(0, split).trim(), capacity);
                 }
+            } catch (RuntimeException ignored) {
+                // Ignore malformed single entries; the rest still load.
             }
-            // Persist the bilingual comments and any newly added keys for older configs.
-            save();
-        } catch (Exception exception) {
-            TaczAmmoBoxMod.LOGGER.error("Failed to read waste settings, using defaults", exception);
+        }
+        for (String entry : config.getStringList("capacity.multipliers", java.util.List.of())) {
+            int split = entry.lastIndexOf('=');
+            if (split <= 0) {
+                continue;
+            }
+            try {
+                double multiplier = Double.parseDouble(entry.substring(split + 1).trim());
+                if (Double.isFinite(multiplier) && multiplier > 0) {
+                    BOX_MULTIPLIER.put(entry.substring(0, split).trim(), multiplier);
+                }
+            } catch (RuntimeException ignored) {
+                // Ignore malformed single entries; the rest still load.
+            }
         }
     }
 
@@ -342,62 +320,69 @@ public final class WasteSettings {
     }
 
     private static void save() {
-        Path file = file();
-        try {
-            Files.createDirectories(file.getParent());
-            JsonObject root = new JsonObject();
-            root.addProperty("_comment_cn",
-                    "waste: true=盒/箱装不满时消耗并浪费剩余, false=必须整组/整包装得下. autoRefill: 主手用完后是否自动从背包补同类物品. oneKeyPack: 是否允许 H/一键打包. boxStackSize/crateStackSize: 盒/箱最大堆叠, 1-64. beltMaxStore: 弹链最多缓存多少发, 0=不限. boxPriority: 装填目标搜索顺序 main_hand/inventory/curios/open_container. packerTicks/loaderTicks: 每次操作耗时(tick), 20 tick = 1 秒, 范围 1-200. capacityRounding: 小数倍率取整方式 round/floor/ceil. ammoBoxCapacity: 绝对容量覆盖. ammoBoxCapacityMultiplier: 容量倍率覆盖. 键为 item_id / item_id#level / item_id#level#ammo.");
-            root.addProperty("_comment_en",
-                    "waste: true=consume a box even when it only partially fits and discard the rest, false=require the whole package to fit. autoRefill: pull a matching item back to the main hand after a fill. oneKeyPack: allow H/one-key packing. boxStackSize/crateStackSize: maximum box/crate stack size, 1-64. beltMaxStore: max rounds cached in the ammo belt, 0 = unlimited. boxPriority: target search order main_hand/inventory/curios/open_container. packerTicks/loaderTicks: ticks per operation, 20 ticks = 1 second, range 1-200. capacityRounding: round/floor/ceil for fractional multipliers. ammoBoxCapacity: absolute capacity overrides. ammoBoxCapacityMultiplier: capacity multipliers. Keys are item_id / item_id#level / item_id#level#ammo.");
-
-            JsonArray examplesCn = new JsonArray();
-            examplesCn.add("把所有 TACZ 弹药盒容量改成 2 倍: \"ammoBoxCapacityMultiplier\": { \"tacz:ammo_box\": 2.0 }");
-            examplesCn.add("只改铁盒倍率: { \"tacz:ammo_box#0\": 2.0 }");
-            examplesCn.add("固定容量(不随弹种变化): \"ammoBoxCapacity\": { \"modid:custom_box\": 1080 }");
-            examplesCn.add("小数倍率取整: \"capacityRounding\": \"floor\"");
-            examplesCn.add("关闭主手自动补货: \"autoRefill\": false");
-            examplesCn.add("关闭一键打包: \"oneKeyPack\": false");
-            examplesCn.add("盒子/箱子堆叠 64: \"boxStackSize\": 64, \"crateStackSize\": 64");
-            examplesCn.add("装填优先主手，然后当前容器: \"boxPriority\": [\"main_hand\", \"open_container\", \"inventory\", \"curios\"]");
-            root.add("_examples_cn", examplesCn);
-
-            JsonArray examplesEn = new JsonArray();
-            examplesEn.add("Double all TACZ ammo box capacity: \"ammoBoxCapacityMultiplier\": { \"tacz:ammo_box\": 2.0 }");
-            examplesEn.add("Iron box only: { \"tacz:ammo_box#0\": 2.0 }");
-            examplesEn.add("Fixed capacity independent of ammo: \"ammoBoxCapacity\": { \"modid:custom_box\": 1080 }");
-            examplesEn.add("Fractional rounding: \"capacityRounding\": \"floor\"");
-            examplesEn.add("Disable main-hand auto refill: \"autoRefill\": false");
-            examplesEn.add("Disable one-key packing: \"oneKeyPack\": false");
-            examplesEn.add("Box/crate stack size 64: \"boxStackSize\": 64, \"crateStackSize\": 64");
-            examplesEn.add("Prefer main hand, then the open container: \"boxPriority\": [\"main_hand\", \"open_container\", \"inventory\", \"curios\"]");
-            root.add("_examples_en", examplesEn);
-
-            root.addProperty("waste", waste);
-            root.addProperty("autoRefill", autoRefill);
-            root.addProperty("oneKeyPack", oneKeyPack);
-            root.addProperty("boxStackSize", boxStackSize);
-            root.addProperty("crateStackSize", crateStackSize);
-            root.addProperty("beltMaxStore", beltMaxStore);
-            root.addProperty("packerTicks", packerTicks);
-            root.addProperty("loaderTicks", loaderTicks);
-            root.addProperty("capacityRounding", capacityRounding);
-            JsonArray priority = new JsonArray();
-            boxPriority.forEach(priority::add);
-            root.add("boxPriority", priority);
-            JsonObject capacities = new JsonObject();
-            BOX_CAPACITY.forEach(capacities::addProperty);
-            root.add("ammoBoxCapacity", capacities);
-            JsonObject multipliers = new JsonObject();
-            BOX_MULTIPLIER.forEach(multipliers::addProperty);
-            root.add("ammoBoxCapacityMultiplier", multipliers);
-            Files.writeString(file, GSON.toJson(root), StandardCharsets.UTF_8);
-        } catch (Exception exception) {
-            TaczAmmoBoxMod.LOGGER.error("Failed to save waste settings", exception);
-        }
+        ConfigFile.save();
     }
 
-    private static Path file() {
-        return FMLPaths.CONFIGDIR.get().resolve("taczammobox").resolve("settings.json");
+    /** Called by {@link ConfigFile#save()}; appends the machine, item and filling sections. */
+    static void appendSections(StringBuilder builder) {
+        builder.append("\n[machines]\n");
+        ConfigFile.entry(builder, "packer_ticks", String.valueOf(packerTicks),
+                "Ticks per packer operation (Range: 1 ~ 200, 20 = 1 second)", "打包机每次操作耗时（范围 1 ~ 200，20 tick = 1 秒）");
+        ConfigFile.entry(builder, "loader_ticks", String.valueOf(loaderTicks),
+                "Ticks per loader operation (Range: 1 ~ 200, 20 = 1 second)", "装填机每次操作耗时（范围 1 ~ 200，20 tick = 1 秒）");
+
+        builder.append("\n[items]\n");
+        ConfigFile.entry(builder, "box_stack_size", String.valueOf(boxStackSize),
+                "Maximum ammo box stack size (Range: 1 ~ 64)", "弹药盒最大堆叠（范围 1 ~ 64）");
+        ConfigFile.entry(builder, "crate_stack_size", String.valueOf(crateStackSize),
+                "Maximum crate stack size (Range: 1 ~ 64)", "弹药箱最大堆叠（范围 1 ~ 64）");
+        ConfigFile.entry(builder, "belt_max_store", String.valueOf(beltMaxStore),
+                "Maximum rounds cached in the ammo belt, 0 = unlimited", "弹链最多缓存多少发，0 = 不限");
+
+        builder.append("\n[filling]\n");
+        ConfigFile.entry(builder, "waste", String.valueOf(waste),
+                "true = consume a package even when it only partially fits (the rest is wasted)",
+                "true = 盒/箱装不满时也消耗，剩余被浪费");
+        ConfigFile.entry(builder, "auto_refill", String.valueOf(autoRefill),
+                "Pull a matching item back to the main hand after a fill", "装填后自动从背包补同类物品到主手");
+        ConfigFile.entry(builder, "one_key_pack", String.valueOf(oneKeyPack),
+                "Allow H / one-key packing", "允许 H / 一键打包");
+        ConfigFile.entry(builder, "capacity_rounding", "\"" + capacityRounding + "\"",
+                "Rounding for fractional capacity multipliers: round / floor / ceil",
+                "小数容量倍率的取整方式：round / floor / ceil");
+        builder.append("\t#Search order for the fill target; the first entry that has a box wins\n");
+        builder.append("\t#装填目标搜索顺序，靠前的优先\n");
+        builder.append("\tbox_priority = ").append(quoteList(boxPriority)).append('\n');
+
+        builder.append("\n[capacity]\n");
+        builder.append("\t#Absolute capacity overrides, one per entry: \"item_id=1080\" or \"item_id#level=1080\"\n");
+        builder.append("\t#绝对容量覆盖，每项写成 \"item_id=1080\" 或 \"item_id#level=1080\"\n");
+        builder.append("\toverrides = ").append(quoteList(capacityEntries())).append('\n');
+        builder.append("\t#Capacity multipliers: \"tacz:ammo_box=2.0\" or \"tacz:ammo_box#0=2.0\"\n");
+        builder.append("\t#容量倍率覆盖：\"tacz:ammo_box=2.0\" 或 \"tacz:ammo_box#0=2.0\"\n");
+        builder.append("\tmultipliers = ").append(quoteList(multiplierEntries())).append('\n');
+    }
+
+    private static java.util.List<String> capacityEntries() {
+        java.util.List<String> entries = new ArrayList<>();
+        BOX_CAPACITY.forEach((key, value) -> entries.add(key + "=" + value));
+        return entries;
+    }
+
+    private static java.util.List<String> multiplierEntries() {
+        java.util.List<String> entries = new ArrayList<>();
+        BOX_MULTIPLIER.forEach((key, value) -> entries.add(key + "=" + value));
+        return entries;
+    }
+
+    private static String quoteList(java.util.List<String> values) {
+        StringBuilder builder = new StringBuilder("[");
+        for (int index = 0; index < values.size(); index++) {
+            if (index > 0) {
+                builder.append(", ");
+            }
+            builder.append('"').append(values.get(index).replace("\"", "")).append('"');
+        }
+        return builder.append(']').toString();
     }
 }

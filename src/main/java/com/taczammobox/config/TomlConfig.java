@@ -83,6 +83,27 @@ public final class TomlConfig {
         }
     }
 
+    /** Parses a simple {@code ["a", "b"]} array of quoted strings. */
+    public java.util.List<String> getStringList(String key, java.util.List<String> fallback) {
+        String value = this.values.get(key);
+        if (value == null || !value.startsWith("[")) {
+            return fallback;
+        }
+        String body = value.substring(1, value.endsWith("]") ? value.length() - 1 : value.length());
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String part : body.split(",")) {
+            String token = part.trim();
+            if (token.isEmpty()) {
+                continue;
+            }
+            if (token.length() >= 2 && token.startsWith("\"") && token.endsWith("\"")) {
+                token = token.substring(1, token.length() - 1);
+            }
+            out.add(token);
+        }
+        return out;
+    }
+
     public String getString(String key, String fallback) {
         String value = this.values.get(key);
         if (value == null) {

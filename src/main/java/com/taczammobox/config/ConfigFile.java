@@ -45,6 +45,7 @@ public final class ConfigFile {
             builder.append("# TACZ Ammo Box — common config\n");
             builder.append("# 修改后可用 /taczammobox reload 重新读取；带 energy 的开关需要拆掉重放方块才会挂上能量口。\n");
             builder.append("# Edit values freely; /taczammobox reload re-reads them. The energy port is attached when a block is placed.\n");
+            WasteSettings.appendSections(builder);
             FeatureFlags.appendSections(builder);
             EnergySettings.appendSections(builder);
             Files.writeString(file, builder.toString(), StandardCharsets.UTF_8);
