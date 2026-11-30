@@ -38,13 +38,40 @@ public final class ClientInput {
             ModNetwork.sendPack();
         }
         if (!(minecraft.player.getMainHandItem().getItem() instanceof PackagedAmmo)
-                && !(minecraft.player.getMainHandItem().getItem() instanceof IAmmo)) {
+                && !(minecraft.player.getMainHandItem().getItem() instanceof IAmmo)
+                && !(minecraft.player.getMainHandItem().getItem() instanceof com.tacz.guns.api.item.IAmmoBox)) {
             return;
         }
         if (ModKeyMappings.FILL_AMMO_BOX.consumeClick()) {
-            TaczAmmoBoxMod.LOGGER.debug("[key] fill pressed (hand={})",
-                    BuiltInRegistries.ITEM.getKey(minecraft.player.getMainHandItem().getItem()));
+            TaczAmmoBoxMod.LOGGER.info("[fill] press hand={} at {}",
+                    BuiltInRegistries.ITEM.getKey(minecraft.player.getMainHandItem().getItem()),
+                    System.currentTimeMillis());
             ModNetwork.sendFill();
+        }
+    }
+
+    /** Diagnostic: reports when the client copy of an ammo box changes, with a timestamp. */
+    private static int taczammobox$lastBoxCount = Integer.MIN_VALUE;
+
+    @SubscribeEvent
+    public static void watchAmmoBox(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) {
+            return;
+        }
+        int count = -1;
+        var inventory = minecraft.player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty() && stack.getItem() instanceof com.tacz.guns.api.item.IAmmoBox box) {
+                count = box.getAmmoCount(stack);
+                break;
+            }
+        }
+        if (count != taczammobox$lastBoxCount) {
+            TaczAmmoBoxMod.LOGGER.info("[fill] client box count {} -> {} at {}",
+                    taczammobox$lastBoxCount, count, System.currentTimeMillis());
+            taczammobox$lastBoxCount = count;
         }
     }
 
