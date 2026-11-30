@@ -31,7 +31,6 @@ public final class EasterEggTooltip {
         }
         boolean easterEgg = stack.is(ModItems.AMMO_BELT.get())
                 || stack.is(ModItems.SATELLITE_RACK.get())
-                || stack.is(ModItems.SATELLITE_RACK_UPKEEP.get())
                 || FeatureFlags.isEasterTierMagazine(stack);
         if (easterEgg) {
             event.getToolTip().add(Component.translatable("tooltip.taczammobox.easter_egg")

@@ -71,10 +71,10 @@ public record FillPacket(int slot, int containerId)  implements CustomPacketPayl
             handleSlot(player);
         }
         // The box (and the consumed package) usually live in the player's own inventory.
-        // Writing through the inventory handler does not notify the client in 1.21, so the
-        // box kept showing its old ammo count until something else re-synced the slot.
+        // Writing through the inventory handler does not notify the client in 1.21, and a
+        // diff-based broadcast misses in-place stack mutations, so push the whole state.
         if (player.containerMenu != null) {
-            player.containerMenu.broadcastChanges();
+            player.containerMenu.broadcastFullState();
         }
     }
 

@@ -30,6 +30,8 @@ public final class ModNetwork {
                 SettingsPacket::handle);
         registrar.playToServer(SortPacket.TYPE, SortPacket.STREAM_CODEC, SortPacket::handle);
         registrar.playToServer(FillPacket.TYPE, FillPacket.STREAM_CODEC, FillPacket::handle);
+        registrar.playToServer(FocusTargetPacket.TYPE, FocusTargetPacket.STREAM_CODEC,
+                FocusTargetPacket::handle);
         registrar.playToServer(AssemblerTransferPacket.TYPE, AssemblerTransferPacket.STREAM_CODEC,
                 AssemblerTransferPacket::handle);
     }
@@ -44,8 +46,9 @@ public final class ModNetwork {
         PacketDistributor.sendToServer(new SortPacket());
     }
 
-    /** Focus ping for the satellite rack; the rack itself is not ported yet. */
+    /** Focus ping for the satellite rack: mark the target under the crosshair. */
     public static void sendFocus(int entityId) {
+        PacketDistributor.sendToServer(new FocusTargetPacket(entityId));
     }
 
     /** Asks the server to fill the held item or the hovered slot. */
