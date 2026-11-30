@@ -12,6 +12,17 @@
 - 饰品佩戴模型（Curios 9.6）、TACZ 弹药库兼容
 - 无限弹匣补弹、FTB Teams 软兼容
 
+### 新内容：FE 能量（默认关闭）
+
+- 三台机器与三个哨戒炮接入 Forge Energy：机器加工时按 tick 扣电，炮台按发扣电；配置在 	aczammobox-common.toml 的 [features] energy，默认 alse
+- 每个方块在 [energy.machines.*] / [energy.sentries.*] 里单独配置 capacity、per_tick / per_shot
+- 没电时机器进度暂停、炮台不开火；能量缓冲写进方块实体存档
+
+### 配置系统
+
+- 设置类配置改为 Forge 风格的 	aczammobox-common.toml（双语注释、分节），/taczammobox reload 仍可热重载
+- 数据类（自动击发等级表、弹种定义、装配配方）继续保留 JSON
+
 ### 修复
 
 - **后进入视野的玩家看不到炮台上的枪**：同 1.20.1，在玩家开始追踪区块时补发方块实体数据
