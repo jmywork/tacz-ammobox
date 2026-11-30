@@ -33,7 +33,8 @@ import java.util.List;
  * the three output slots, which are extracted or pushed out of the OUTPUT faces. A lock
  * switch freezes the current ammo/recipe selection.</p>
  */
-public class AmmoAssemblerBlockEntity extends BlockEntity implements MenuProvider {
+public class AmmoAssemblerBlockEntity extends BlockEntity implements MenuProvider,
+        com.taczammobox.util.FePower.Consumer {
     public static final int INPUT_SLOTS = 9;
     public static final int OUTPUT_SLOTS = 3;
     public static final int SLOTS = INPUT_SLOTS + OUTPUT_SLOTS;
@@ -53,6 +54,9 @@ public class AmmoAssemblerBlockEntity extends BlockEntity implements MenuProvide
     private int selectedAmmo = -1;
     private int selectedRecipe = -1;
     private int progress;
+    /** FE buffer; unused while energy is disabled in the config. */
+    private final com.taczammobox.util.EnergyBuffer feBuffer =
+            new com.taczammobox.util.EnergyBuffer(com.taczammobox.util.FePower.capacityFor("assembler", true));
     private boolean locked;
     private int pullCooldown;
 
@@ -269,6 +273,10 @@ public class AmmoAssemblerBlockEntity extends BlockEntity implements MenuProvide
             assembler.reset();
             return;
         }
+        if (!com.taczammobox.util.FePower.machineTick(assembler)) {
+            // Not enough FE: pause the run where it is instead of finishing it.
+            return;
+        }
         assembler.progress++;
         if (assembler.progress >= Math.max(1, entry.ticks())) {
             assembler.craft(entry);
@@ -425,10 +433,26 @@ public class AmmoAssemblerBlockEntity extends BlockEntity implements MenuProvide
     }
 
     @Override
+    public com.taczammobox.util.EnergyBuffer energyBuffer() {
+        return feBuffer;
+    }
+
+    @Override
+    public String energyKey() {
+        return "assembler";
+    }
+
+    @Override
+    public boolean isMachineFe() {
+        return true;
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("Inventory", inventory.serializeNBT(registries));
         tag.putInt("Progress", progress);
+        feBuffer.saveFe(tag, "Fe");
         tag.putInt("SelectedAmmo", selectedAmmo);
         tag.putInt("SelectedRecipe", selectedRecipe);
         tag.putBoolean("Locked", locked);
@@ -447,6 +471,7 @@ public class AmmoAssemblerBlockEntity extends BlockEntity implements MenuProvide
             inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
         }
         progress = tag.getInt("Progress");
+        feBuffer.loadFe(tag, "Fe");
         selectedAmmo = tag.getInt("SelectedAmmo");
         selectedRecipe = tag.getInt("SelectedRecipe");
         locked = tag.getBoolean("Locked");

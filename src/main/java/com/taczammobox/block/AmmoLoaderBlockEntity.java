@@ -32,7 +32,8 @@ import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
 
-public class AmmoLoaderBlockEntity extends BlockEntity implements MenuProvider {
+public class AmmoLoaderBlockEntity extends BlockEntity implements MenuProvider,
+        com.taczammobox.util.FePower.Consumer {
     public static final int SLOT_BOX_IN = 0;
     public static final int SLOT_SOURCE = 1;
     public static final int SLOT_BOX_OUT = 2;
@@ -120,6 +121,9 @@ public class AmmoLoaderBlockEntity extends BlockEntity implements MenuProvider {
     };
 
     private int progress;
+    /** FE buffer; unused while energy is disabled in the config. */
+    private final com.taczammobox.util.EnergyBuffer feBuffer =
+            new com.taczammobox.util.EnergyBuffer(com.taczammobox.util.FePower.capacityFor("loader", true));
     private int ioCooldown;
     private int idleCooldown;
     private static final int IDLE_TICKS = 10;
@@ -221,11 +225,14 @@ public class AmmoLoaderBlockEntity extends BlockEntity implements MenuProvider {
             be.setChanged();
         }
         if (be.canProcess()) {
-            be.progress++;
-            if (be.progress >= ticksPerOperation()) {
-                be.process();
-                be.progress = 0;
-                be.setChanged();
+            // Pay FE only while actually processing; without power the run pauses.
+            if (com.taczammobox.util.FePower.machineTick(be)) {
+                be.progress++;
+                if (be.progress >= ticksPerOperation()) {
+                    be.process();
+                    be.progress = 0;
+                    be.setChanged();
+                }
             }
         } else {
             be.progress = 0;
@@ -419,6 +426,7 @@ public class AmmoLoaderBlockEntity extends BlockEntity implements MenuProvider {
         inventoryTag.putInt("Size", 4);
         inventory.deserializeNBT(registries, inventoryTag);
         progress = tag.getInt("Progress");
+        feBuffer.loadFe(tag, "Fe");
         int[] savedSides = tag.getIntArray("Sides");
         if (savedSides.length == sides.length) {
             for (int i = 0; i < sides.length; i++) {
@@ -429,10 +437,26 @@ public class AmmoLoaderBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     @Override
+    public com.taczammobox.util.EnergyBuffer energyBuffer() {
+        return feBuffer;
+    }
+
+    @Override
+    public String energyKey() {
+        return "loader";
+    }
+
+    @Override
+    public boolean isMachineFe() {
+        return true;
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("Inventory", inventory.serializeNBT(registries));
         tag.putInt("Progress", progress);
+        feBuffer.saveFe(tag, "Fe");
         int[] savedSides = new int[sides.length];
         for (int i = 0; i < sides.length; i++) {
             savedSides[i] = sides[i].ordinal();
