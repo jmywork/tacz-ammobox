@@ -258,4 +258,20 @@ public final class FeatureFlags {
     public static boolean chainHasReloadSource(Player player, ItemStack gunStack) {
         return ammoChain() && AmmoChainHelper.hasReloadSource(player, gunStack);
     }
+
+    /**
+     * Clears TACZ's synced bolting flag.
+     *
+     * <p>1.21 keeps the bolt state both in {@code ShooterDataHolder} and in a synced data
+     * key; the shoot gate looks at the synced copy, so clearing only the holder fields left
+     * the gun asking for a bolt after every shot. Errors are ignored: on a TACZ build
+     * without the key the holder fields above still do most of the work.</p>
+     */
+    public static void clearBolting(net.minecraft.world.entity.LivingEntity shooter) {
+        try {
+            com.tacz.guns.entity.sync.ModSyncedEntityData.IS_BOLTING_KEY.setValue(shooter, false);
+        } catch (Throwable ignored) {
+            // Key missing or renamed; nothing else to do.
+        }
+    }
 }

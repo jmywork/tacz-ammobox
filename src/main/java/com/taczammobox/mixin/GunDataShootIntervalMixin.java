@@ -27,6 +27,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class GunDataShootIntervalMixin {
     @Unique
     private static boolean taczammobox$warned;
+    @Unique
+    private static boolean taczammobox$logged;
 
     @Inject(method = "getShootInterval", at = @At("RETURN"), cancellable = true, remap = false)
     private void taczammobox$tierShootInterval(LivingEntity shooter, FireMode fireMode, ItemStack gunStack,
@@ -42,6 +44,10 @@ public abstract class GunDataShootIntervalMixin {
             long interval = FeatureFlags.tierIntervalFor(gunStack);
             if (interval > 0L) {
                 cir.setReturnValue(interval);
+                if (!taczammobox$logged) {
+                    taczammobox$logged = true;
+                    com.taczammobox.TaczAmmoBoxMod.LOGGER.info("[autofire] shoot interval overridden to {} ms", interval);
+                }
             }
         } catch (Throwable throwable) {
             if (!taczammobox$warned) {

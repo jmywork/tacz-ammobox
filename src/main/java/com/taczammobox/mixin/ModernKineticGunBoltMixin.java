@@ -24,6 +24,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ModernKineticGunBoltMixin {
     @Unique
     private static boolean taczammobox$warned;
+    @Unique
+    private static boolean taczammobox$logged;
 
     @Inject(method = "startBolt", at = @At("HEAD"), cancellable = true, remap = false)
     private void taczammobox$skipBoltScript(ShooterDataHolder holder, ItemStack gunStack, LivingEntity shooter,
@@ -35,7 +37,14 @@ public abstract class ModernKineticGunBoltMixin {
             }
             holder.isBolting = false;
             holder.boltTimestamp = 0;
+            // 1.21 also mirrors the flag into synced data; the shot gate reads that copy.
+            FeatureFlags.clearBolting(shooter);
             cir.setReturnValue(false);
+            if (!taczammobox$logged) {
+                taczammobox$logged = true;
+                com.taczammobox.TaczAmmoBoxMod.LOGGER.info(
+                        "[autofire] bolt script skipped for a tier magazine on {}", shooter.getName().getString());
+            }
         } catch (Throwable throwable) {
             if (!taczammobox$warned) {
                 taczammobox$warned = true;
