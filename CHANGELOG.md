@@ -4,8 +4,8 @@
 
 ### 新内容：FE 能量（默认关闭）
 
-- 三台机器与三个哨戒炮接入 Forge Energy：机器在**真正加工时按 tick** 扣电，炮台**按发**扣电；eatures.json 里的 energy 默认 alse，关着时行为与 0.6.0-hotfix 完全一致
-- 数值在 config/taczammobox/energy.json 里逐项配置：每种机器的 capacity / per_tick，每种炮台的 capacity / per_shot
+- 三台机器与三个哨戒炮接入 Forge Energy：机器在**真正加工时按 tick** 扣电，炮台**按发**扣电；[features] energy 默认 alse，关着时行为与 0.6.0-hotfix 完全一致
+- 数值在 `config/taczammobox-common.toml` 里逐项配置：每种机器的 `capacity` / `per_tick`，每种炮台的 `capacity` / `per_shot`
 - 没有电时机器进度暂停（不回退），炮台不扣扳机；能量缓冲随方块实体存档
 
 ### 修复
