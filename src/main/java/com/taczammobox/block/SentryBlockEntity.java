@@ -402,7 +402,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
                 this.target = findTarget();
             }
         }
-        // UN-style audio: one beep when a target appears, two when it is lost, and a
+        // UN-style audio: one beep when a target appears, one when it is lost, and a
         // distinct chirp when the turret switches from one target straight to another.
         // Losing a target starts a short grace window: a new target inside it counts as
         // a transfer, which is what actually happens when a mob dies mid-burst.
@@ -411,9 +411,11 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             if (targetId != 0) {
                 boolean retarget = this.retargetSince != 0L
                         && now - this.retargetSince <= com.taczammobox.config.SentryConfig.unlockGraceTicks;
-                this.beepForTarget(now, retarget);
+                // Switching is either target -> target, or a target regained inside the grace window.
+                boolean switching = retarget || this.lastTargetId != 0;
+                this.beepForTarget(now, switching);
                 this.retargetSince = 0L;
-                        this.lockTick = now;
+                this.lockTick = now;
             } else {
                 // do not beep yet: wait out the grace window first
                 this.retargetSince = now;
@@ -659,7 +661,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
      * plain lock beep and is limited by {@code transferQuietTicks}. Holding the same
      * target never beeps at all.</p>
      */
-    private void beepForTarget(long now, boolean retarget) {
+    private void beepForTarget(long now, boolean switching) {
         if (now < this.nextBeepTick || this.target == null) {
             return;
         }
@@ -668,7 +670,9 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         float bearing = (float) Math.toDegrees(Math.atan2(-dx, dz));
         float swing = Math.abs(net.minecraft.util.Mth.wrapDegrees(bearing - this.gimbal));
         boolean bigSwing = swing > com.taczammobox.config.SentryConfig.transferSwingDegrees;
-        this.playSound((retarget || bigSwing)
+        // Acquiring a target plays the lock beep; switching between targets always plays
+        // the transfer chirp, and the swing only decides how long the next beep waits.
+        this.playSound(switching
                 ? com.taczammobox.registry.ModSounds.SENTRY_TRANSFER.get()
                 : com.taczammobox.registry.ModSounds.SENTRY_LOCK.get(), 1.0F);
         this.lastBeepTick = now;
