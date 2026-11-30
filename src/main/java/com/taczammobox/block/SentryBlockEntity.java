@@ -335,7 +335,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
     private int lastTargetId;
     private long lastBeepTick;
     private long lockTick;
-    private long pendingUnlockBeep;
     /** Earliest tick the next lock/transfer beep may play. */
     private long nextBeepTick;
     /** Tick the current target was lost; 0 when locked or idle. */
@@ -402,8 +401,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
                         && now - this.retargetSince <= com.taczammobox.config.SentryConfig.unlockGraceTicks;
                 this.beepForTarget(now, retarget);
                 this.retargetSince = 0L;
-                this.pendingUnlockBeep = 0L;
-                this.lockTick = now;
+                        this.lockTick = now;
             } else {
                 // do not beep yet: wait out the grace window first
                 this.retargetSince = now;
@@ -414,12 +412,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             // Losing sight is a real unlock - locking through walls would be cheating. The
             // long grace window is what keeps a brief step behind cover from beeping.
             this.playSound(com.taczammobox.registry.ModSounds.SENTRY_UNLOCK.get(), 1.0F);
-            this.pendingUnlockBeep = now + 3L;
             this.retargetSince = 0L;
-        }
-        if (this.pendingUnlockBeep != 0L && now >= this.pendingUnlockBeep) {
-            this.playSound(com.taczammobox.registry.ModSounds.SENTRY_UNLOCK.get(), 1.0F);
-            this.pendingUnlockBeep = 0L;
         }
         if (now % 40L == 0L && true) {
             this.debug(
