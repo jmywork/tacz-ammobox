@@ -15,7 +15,18 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * so far; the fill/sort/focus packets come back with the features that send them.</p>
  */
 public final class ModNetwork {
-    private static final String VERSION = "1";
+    /**
+     * Protocol id: the mod version itself, so no two releases can ever talk to each
+     * other. NeoForge refuses the handshake when the versions differ.
+     */
+    private static final String VERSION = modVersion();
+
+    private static String modVersion() {
+        return net.neoforged.fml.ModList.get()
+                .getModContainerById(TaczAmmoBoxMod.MOD_ID)
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElse("unknown");
+    }
 
     private ModNetwork() {
     }
