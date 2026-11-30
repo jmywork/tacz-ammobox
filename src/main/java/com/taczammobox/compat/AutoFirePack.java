@@ -21,7 +21,10 @@ public final class AutoFirePack {
 
     private static final String META = """
             {
-              "namespace": "taczammobox"
+              "namespace": "taczammobox",
+              "dependencies": {
+                "minecraft": "[1.21.1]"
+              }
             }
             """;
 
