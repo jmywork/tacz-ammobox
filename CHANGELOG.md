@@ -4,13 +4,15 @@
 
 ### 新内容：FE 能量（默认关闭）
 
-- 三台机器与三个哨戒炮接入 Forge Energy：机器在**真正加工时按 tick** 扣电，炮台**按发**扣电；[features] energy 默认 alse，关着时行为与 0.6.0-hotfix 完全一致
+- 三台机器与三个哨戒炮接入 Forge Energy：机器在**真正加工时按 tick** 扣电，炮台**按发**扣电；`[features] energy` 默认 `false`，关着时行为与 0.6.0-hotfix 完全一致
 - 数值在 `config/taczammobox-common.toml` 里逐项配置：每种机器的 `capacity` / `per_tick`，每种炮台的 `capacity` / `per_shot`
 - 没有电时机器进度暂停（不回退），炮台不扣扳机；能量缓冲随方块实体存档
 
 ### 修复
 
 - **后进入视野的玩家看不到炮台上的枪**：getUpdateTag 只在一次性的 syncGun 标志为真时携带枪，而这个标志会被第一个收到更新的客户端消费掉。于是装枪之后才走进渲染范围的玩家，要等枪下次变化才看得见。现在在玩家开始追踪该区块时（ChunkWatchEvent.Watch）为每个玩家单独标记并补发一次方块实体数据。
+
+- **炮台音效**：首次锁定播 sentry_lock、切换目标播 sentry_transfer、丢失目标 2 秒后播 sentry_unlock；转火有约 3 秒冷却，同一目标持续锁定不响，群怪时不会连成一片
 
 ## 0.6.0-hotfix (2026-11-27)
 
