@@ -623,7 +623,8 @@ public final class AmmoBoxHelper {
         }
         if (!CAPACITY_API_FAILED) {
             try {
-                Integer provided = null;
+                Integer provided = com.taczammobox.api.AmmoBoxCapacityApi.findCapacity(
+                        ammoBox, stack, type, level, formula);
                 if (provided != null) {
                     return provided;
                 }
@@ -634,10 +635,6 @@ public final class AmmoBoxHelper {
                 TaczAmmoBoxMod.LOGGER.warn(
                         "AmmoBoxCapacityApi is unavailable, falling back to built-in capacities", throwable);
             }
-        }
-        int dcsharpStacks = 0;
-        if (dcsharpStacks > 0) {
-            return Math.max(1, roundsPerBox(type) * dcsharpStacks);
         }
 
         String key = itemId + "|" + level + "|" + type.ammoId();

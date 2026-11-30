@@ -78,6 +78,10 @@ public final class ModItems {
             () -> new com.taczammobox.item.SatelliteRackItem(
                     new net.minecraft.world.item.Item.Properties().stacksTo(1), true));
 
+    public static final DeferredItem<?> ENTITY_WHITELIST = ITEMS.register("entity_whitelist",
+            () -> new com.taczammobox.item.EntityWhitelistItem(
+                    new net.minecraft.world.item.Item.Properties().stacksTo(1)));
+
     private ModItems() {
     }
 

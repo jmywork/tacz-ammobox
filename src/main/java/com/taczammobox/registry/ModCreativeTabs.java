@@ -26,6 +26,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.ASSEMBLER.get());
                         // production rack: it consumes real ammo
                         output.accept(ModItems.SATELLITE_RACK_UPKEEP.get());
+                        output.accept(ModItems.ENTITY_WHITELIST.get());
 
                         // craftable auto-fire magazines sit with the machines
                         for (com.taczammobox.util.AutoFireTier tier : com.taczammobox.util.AutoFireTier.all()) {

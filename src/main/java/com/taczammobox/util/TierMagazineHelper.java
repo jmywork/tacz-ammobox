@@ -38,6 +38,18 @@ public final class TierMagazineHelper {
         if (gun == null) {
             return;
         }
+        AutoFireTier tier = AutoFireTier.of(gunStack);
+        if (tier != null && tier.isInfinite()) {
+            // The easter magazine never spends its rounds: 1.20.1 topped the stack back up
+            // every tick, so do the same here instead of letting TACZ run it dry.
+            var index = com.tacz.guns.api.TimelessAPI.getCommonGunIndex(gun.getGunId(gunStack)).orElse(null);
+            if (index != null) {
+                int magazine = AutoFireTier.refillCapacity(tier, gunStack, index.getGunData());
+                if (magazine > 0 && gun.getCurrentAmmoCount(gunStack) < magazine) {
+                    gun.setCurrentAmmoCount(gunStack, magazine);
+                }
+            }
+        }
         int ammo = gun.getCurrentAmmoCount(gunStack);
         if (ammo > 0 && !gun.hasBulletInBarrel(gunStack)) {
             gun.setBulletInBarrel(gunStack, true);

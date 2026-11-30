@@ -43,6 +43,7 @@ public class TaczAmmoBoxMod {
         ModMenus.register(modBus);
         ModSounds.register(modBus);
         ModCreativeTabs.register(modBus);
+        com.taczammobox.crafting.ModIngredients.register(modBus);
         modBus.addListener(this::registerCapabilities);
         com.taczammobox.network.ModNetwork.register(modBus);
         com.taczammobox.config.FeatureFlags.load();
