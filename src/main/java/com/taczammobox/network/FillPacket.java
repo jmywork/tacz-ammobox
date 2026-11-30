@@ -10,7 +10,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import com.tacz.guns.api.item.IAmmo;
 import com.taczammobox.item.PackagedAmmo;
 import com.taczammobox.util.AmmoBoxHelper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ResultSlot;
@@ -47,9 +46,8 @@ public record FillPacket(int slot, int containerId)  implements CustomPacketPayl
         if (player == null) {
             return;
         }
-        long startedAt = System.currentTimeMillis();
-        com.taczammobox.TaczAmmoBoxMod.LOGGER.info("[fill] server got slot={} hand={} at {}", slot,
-                player.getMainHandItem().getItem(), startedAt);
+        com.taczammobox.TaczAmmoBoxMod.LOGGER.debug("[fill] server got slot={} hand={}", slot,
+                player.getMainHandItem().getItem());
 
         if (slot < 0) {
             handleHeld(player);
@@ -62,8 +60,6 @@ public record FillPacket(int slot, int containerId)  implements CustomPacketPayl
         if (player.containerMenu != null) {
             player.containerMenu.broadcastFullState();
         }
-        com.taczammobox.TaczAmmoBoxMod.LOGGER.info("[fill] server done in {} ms (hand now {})",
-                System.currentTimeMillis() - startedAt, player.getMainHandItem().getCount());
     }
 
     private void handleHeld(ServerPlayer player) {
@@ -72,32 +68,7 @@ public record FillPacket(int slot, int containerId)  implements CustomPacketPayl
             AmmoBoxHelper.fillAmmoBox(player.level(), player, stack, pkg.getType(), pkg.boxesPerItem());
         } else if (stack.getItem() instanceof IAmmo) {
             AmmoBoxHelper.fillFromLooseAmmo(player.level(), player, stack);
-        } else if (stack.getItem() instanceof com.tacz.guns.api.item.IAmmoBox) {
-            // Holding the box itself: pull a package (or loose ammo) out of the inventory
-            // and feed it. The default box priority already prefers the main hand, so the
-            // fill lands in the box the player is looking at.
-            fillHeldBox(player);
         }
-    }
-
-    /** Feeds the box held in the main hand from the first usable source in the inventory. */
-    private void fillHeldBox(ServerPlayer player) {
-        var inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack candidate = inventory.getItem(slot);
-            if (candidate.getItem() instanceof PackagedAmmo pkg) {
-                AmmoBoxHelper.fillAmmoBox(player.level(), player, candidate, pkg.getType(), pkg.boxesPerItem());
-                return;
-            }
-        }
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack candidate = inventory.getItem(slot);
-            if (candidate.getItem() instanceof IAmmo) {
-                AmmoBoxHelper.fillFromLooseAmmo(player.level(), player, candidate);
-                return;
-            }
-        }
-        player.displayClientMessage(Component.translatable("message.taczammobox.no_space"), true);
     }
 
     private void handleSlot(ServerPlayer player) {
