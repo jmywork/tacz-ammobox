@@ -56,9 +56,9 @@ $py = 'C:\Users\jmy14\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\
 
 | 版本线 | 部署目录 | 当前 jar |
 |---|---|---|
-| 1.20.1（Forge 47.3.19） | `D:\MC\mod工程测试\versions\1.20.1-Forge_47.3.19\mods\` | `taczammobox-1.20.1-0.6.0-hotfix.jar` |
-| 1.21.1（NeoForge 21.1.268） | `D:\MC\mod工程测试\versions\1.21.1-NeoForge_21.1.268\mods\` | `taczammobox-1.21.1-0.6.0-hotfix-1.21.1.jar` |
+| 1.20.1（Forge 47.3.19） | `D:\MC\mod工程测试\versions\1.20.1-Forge_47.3.19\mods\` | `taczammobox-1.20.1-0.6.0-hotfix.jar`（**正式发布包**，742,667 B） |
+| 1.21.1（NeoForge 21.1.268） | `D:\MC\mod工程测试\versions\1.21.1-NeoForge_21.1.268\mods\` | `taczammobox-1.21.1-0.7.0-dev.jar`（**开发构建**，611,595 B） |
 
-- 两个 `mods\` 目录里**只能有一个** `taczammobox-*.jar`；换版本时把旧 jar 改名成 `.old` / `.disabled`（加载器只认 `.jar`），不要直接删。
-- 版本号命名规则见 `RELEASE.md` §8（1.21.1 线 = 1.20.1 最后发布版号 + `-1.21.1`）。
-- 1.21.1 的产物由 `tacz-ammobox-1.21.1\tools\build.ps1` 生成（离线 javac），默认文件名是 `taczammobox-1.21.1-dev.jar`，拷进实例时按上表改名。
+- 两个 `mods\` 目录里**只能有一个** `taczammobox-*.jar`；换版本时把旧 jar 改名成 `.old` / `.disabled` / `.dev` / `.packaged`（加载器只认 `.jar`），不要直接删。
+- **1.20.1 是唯一正式发布过的版本线**（`0.6.0-hotfix`）；1.21.1 还在移植、未验收、未发布，实例里放的是开发构建。
+- 1.21.1 的产物由 `tacz-ammobox-1.21.1\tools\build.ps1` 生成（离线 javac），默认文件名是 `taczammobox-1.21.1-dev.jar`，拷进实例时按版本改名。
