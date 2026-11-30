@@ -22,7 +22,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Block-backed turret: gun slot, nine ammo slots, per-caliber cache and the two gimbal angles. */
-public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifiable {
+public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifiable,
+        com.taczammobox.util.FePower.Consumer {
     /** Height of the qzj (gun mount) pivot above the block bottom, in blocks: 21.5 model px / 16. */
     public static final double GUN_MOUNT_HEIGHT = 1.75D;
     public static final int AMMO_SLOTS = 5;
@@ -58,6 +59,33 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
 
     public SentryBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET.get(), pos, state);
+        this.feBuffer = new com.taczammobox.util.EnergyBuffer(
+                com.taczammobox.util.FePower.capacityFor(energyKeyFor(state), false));
+    }
+
+    /** FE buffer; unused while {@code features.json → energy} is false. */
+    private final com.taczammobox.util.EnergyBuffer feBuffer;
+
+    private static String energyKeyFor(BlockState state) {
+        if (state.getBlock() instanceof SentryBlock block) {
+            return block.variant().name().toLowerCase(java.util.Locale.ROOT);
+        }
+        return "neutral";
+    }
+
+    @Override
+    public com.taczammobox.util.EnergyBuffer energyBuffer() {
+        return this.feBuffer;
+    }
+
+    @Override
+    public String energyKey() {
+        return energyKeyFor(getBlockState());
+    }
+
+    @Override
+    public boolean isMachineFe() {
+        return false;
     }
 
     public SentryVariant variant() {
@@ -236,6 +264,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         CompoundTag cached = new CompoundTag();
         this.cache.forEach((id, rounds) -> cached.putInt(id.toString(), rounds));
         tag.put("Cache", cached);
+        this.feBuffer.saveFe(tag, "Fe");
     }
 
     @Override
@@ -267,6 +296,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         this.renderPitch = this.pitch;
         this.syncGun = true;
         this.cache.clear();
+        this.feBuffer.loadFe(tag, "Fe");
         CompoundTag cached = tag.getCompound("Cache");
         for (String key : cached.getAllKeys()) {
             ResourceLocation id = ResourceLocation.tryParse(key);
@@ -830,6 +860,11 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
                     dbg.isBolting, dbg.boltTimestamp,
                     gun.hasBulletInBarrel(gunStack), gun.getCurrentAmmoCount(gunStack),
                     operator.getSynIsBolting());
+        }
+        if (!com.taczammobox.util.FePower.sentryShot(this)) {
+            // Out of FE: hold fire. The targeting state is untouched so it resumes
+            // as soon as the buffer is refilled.
+            return;
         }
         var result = operator.shoot(() -> this.pitch,
                 () -> net.minecraft.util.Mth.wrapDegrees(this.gimbal));

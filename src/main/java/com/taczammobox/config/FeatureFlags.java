@@ -39,6 +39,8 @@ public final class FeatureFlags {
     private static boolean easterEggTab = true;
     private static boolean createCompat = true;
     private static boolean safeMode = false;
+    /** Forge Energy for machines and sentries; off by default so 0.7.0 behaves like 0.6.0. */
+    private static boolean energy = false;
 
     private FeatureFlags() {
     }
@@ -88,6 +90,11 @@ public final class FeatureFlags {
         return safeMode;
     }
 
+    /** Forge Energy gate for the machines and sentries (config: {@code energy.json}). */
+    public static boolean energy() {
+        return energy && !safeMode;
+    }
+
     /**
      * Runtime-only shutdown of the auto-fire feature, used by the compatibility self check
      * when a TACZ update removed something we rely on. The file is left untouched so the
@@ -132,6 +139,7 @@ public final class FeatureFlags {
             easterEggTab = bool(root, "easterEggTab", easterEggTab);
             createCompat = bool(root, "createCompat", createCompat);
             safeMode = bool(root, "safeMode", safeMode);
+            energy = bool(root, "energy", energy);
             // Persist new keys and comments for configs written by older versions.
             save();
         } catch (Exception exception) {
@@ -174,6 +182,7 @@ public final class FeatureFlags {
             root.addProperty("easterEggTab", easterEggTab);
             root.addProperty("createCompat", createCompat);
             root.addProperty("safeMode", safeMode);
+            root.addProperty("energy", energy);
             Files.writeString(file, GSON.toJson(root), StandardCharsets.UTF_8);
         } catch (Exception exception) {
             TaczAmmoBoxMod.LOGGER.error("Failed to save feature flags", exception);
