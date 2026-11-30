@@ -13,7 +13,19 @@ import net.minecraftforge.network.simple.SimpleChannel;
 import java.util.List;
 
 public final class ModNetwork {
-    private static final String VERSION = "11";
+    /**
+     * Protocol id: the mod version itself, so no two releases (or differently built
+     * development jars) can ever talk to each other. Mixed versions are refused at
+     * handshake time instead of misbehaving later.
+     */
+    private static final String VERSION = modVersion();
+
+    private static String modVersion() {
+        return net.minecraftforge.fml.ModList.get()
+                .getModContainerById(TaczAmmoBoxMod.MOD_ID)
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElse("unknown");
+    }
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(TaczAmmoBoxMod.MOD_ID, "main"),
