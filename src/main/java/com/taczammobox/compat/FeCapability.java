@@ -22,9 +22,15 @@ import net.minecraftforge.fml.common.Mod;
  * <p>Capabilities are attached centrally instead of overriding {@code getCapability} in
  * six block entities. While the energy feature is off nothing is attached at all, so
  * cables and pipes simply see no energy handler.</p>
+ *
+ * <p>The provider never captures the buffer itself: the attach event can fire before a
+ * block entity's constructor body has run (the sentry creates its buffer there), and a
+ * captured {@code null} makes {@code LazyOptional} throw later. The forwarded storage
+ * resolves the buffer on every call and falls back to an empty one.</p>
  */
 @Mod.EventBusSubscriber(modid = TaczAmmoBoxMod.MOD_ID)
 public final class FeCapability {
+    private static final EnergyBuffer EMPTY = new EnergyBuffer(0);
 
     private FeCapability() {
     }
@@ -44,13 +50,56 @@ public final class FeCapability {
         private final LazyOptional<IEnergyStorage> optional;
 
         private Provider(FePower.Consumer consumer) {
-            EnergyBuffer buffer = consumer.energyBuffer();
-            this.optional = LazyOptional.of(() -> buffer);
+            this.optional = LazyOptional.of(() -> new Forwarding(consumer));
         }
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
             return capability == ForgeCapabilities.ENERGY ? this.optional.cast() : LazyOptional.empty();
+        }
+    }
+
+    /** Delegates to the block entity's buffer at call time, never holding a stale null. */
+    private static final class Forwarding implements IEnergyStorage {
+        private final FePower.Consumer consumer;
+
+        private Forwarding(FePower.Consumer consumer) {
+            this.consumer = consumer;
+        }
+
+        private EnergyBuffer buffer() {
+            EnergyBuffer buffer = this.consumer.energyBuffer();
+            return buffer == null ? EMPTY : buffer;
+        }
+
+        @Override
+        public int receiveEnergy(int amount, boolean simulate) {
+            return buffer().receiveEnergy(amount, simulate);
+        }
+
+        @Override
+        public int extractEnergy(int amount, boolean simulate) {
+            return buffer().extractEnergy(amount, simulate);
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return buffer().getEnergyStored();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return buffer().getMaxEnergyStored();
+        }
+
+        @Override
+        public boolean canExtract() {
+            return buffer().canExtract();
+        }
+
+        @Override
+        public boolean canReceive() {
+            return buffer().canReceive();
         }
     }
 }
