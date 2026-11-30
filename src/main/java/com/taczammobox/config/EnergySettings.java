@@ -69,7 +69,8 @@ public final class EnergySettings {
         builder.append("\t#在开启 energy 之前放下的机器/炮台没有能量口，需要拆掉重放。\n");
         for (String key : MACHINES) {
             Entry entry = ENTRIES.getOrDefault(key, new Entry(DEFAULT_CAPACITY, DEFAULT_PER_TICK, 0));
-            builder.append("\n[energy.machines.").append(key).append("]\n");
+            builder.append("\n#").append(machineLabel(key)).append("\n");
+            builder.append("[energy.machines.").append(key).append("]\n");
             ConfigFile.entry(builder, "capacity", String.valueOf(entry.capacity()),
                     "Internal FE buffer (Range: 0 ~ 10000000)", "内部 FE 缓存（范围 0 ~ 10000000）");
             ConfigFile.entry(builder, "per_tick", String.valueOf(entry.perTick()),
@@ -77,12 +78,34 @@ public final class EnergySettings {
         }
         for (String key : SENTRIES) {
             Entry entry = ENTRIES.getOrDefault(key, new Entry(DEFAULT_CAPACITY, 0, DEFAULT_PER_SHOT));
-            builder.append("\n[energy.sentries.").append(key).append("]\n");
+            builder.append("\n#").append(sentryLabel(key)).append("\n");
+            builder.append("[energy.sentries.").append(key).append("]\n");
             ConfigFile.entry(builder, "capacity", String.valueOf(entry.capacity()),
                     "Internal FE buffer (Range: 0 ~ 10000000)", "内部 FE 缓存（范围 0 ~ 10000000）");
             ConfigFile.entry(builder, "per_shot", String.valueOf(entry.perShot()),
                     "FE per shot (Range: 0 ~ 100000)", "每次开火消耗的 FE（范围 0 ~ 100000）");
         }
+    }
+
+
+    /** Bilingual one-line description shown above each machine table. */
+    private static String machineLabel(String key) {
+        return switch (key) {
+            case MACHINE_PACKER -> "Ammo packer / 弹药打包机";
+            case MACHINE_LOADER -> "Ammo loader / 弹药装填机";
+            case MACHINE_ASSEMBLER -> "Ammo assembler / 弹药装配机";
+            default -> key;
+        };
+    }
+
+    /** Bilingual one-line description shown above each sentry table. */
+    private static String sentryLabel(String key) {
+        return switch (key) {
+            case SENTRY_FRIENDLY -> "Friendly sentry / 友善哨戒炮";
+            case SENTRY_NEUTRAL -> "Neutral sentry / 中立哨戒炮";
+            case SENTRY_HOSTILE -> "Hostile sentry / 敌对哨戒炮";
+            default -> key;
+        };
     }
 
     private static int clamp(int value, int min, int max) {

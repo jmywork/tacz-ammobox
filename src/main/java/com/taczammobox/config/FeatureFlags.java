@@ -143,7 +143,8 @@ public final class FeatureFlags {
 
     /** Called by {@link ConfigFile#save()}; appends the [features] section. */
     static void appendSections(StringBuilder builder) {
-        builder.append("\n[features]\n");
+        builder.append("\n#Master switches for the behaviour of the mod / 模组各功能的总开关\n");
+        builder.append("[features]\n");
         ConfigFile.entry(builder, "auto_fire", String.valueOf(autoFire),
                 "Auto-fire magazines (bolt skip, capacity and RPM overrides)",
                 "自动击发弹匣（跳过拉栓、容量与射速覆盖）");

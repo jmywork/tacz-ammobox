@@ -325,13 +325,15 @@ public final class WasteSettings {
 
     /** Called by {@link ConfigFile#save()}; appends the machine, item and filling sections. */
     static void appendSections(StringBuilder builder) {
-        builder.append("\n[machines]\n");
+        builder.append("\n#How fast the machines work / 机器加工速度\n");
+        builder.append("[machines]\n");
         ConfigFile.entry(builder, "packer_ticks", String.valueOf(packerTicks),
                 "Ticks per packer operation (Range: 1 ~ 200, 20 = 1 second)", "打包机每次操作耗时（范围 1 ~ 200，20 tick = 1 秒）");
         ConfigFile.entry(builder, "loader_ticks", String.valueOf(loaderTicks),
                 "Ticks per loader operation (Range: 1 ~ 200, 20 = 1 second)", "装填机每次操作耗时（范围 1 ~ 200，20 tick = 1 秒）");
 
-        builder.append("\n[items]\n");
+        builder.append("\n#Stack sizes and belt storage / 物品堆叠与弹链缓存\n");
+        builder.append("[items]\n");
         ConfigFile.entry(builder, "box_stack_size", String.valueOf(boxStackSize),
                 "Maximum ammo box stack size (Range: 1 ~ 64)", "弹药盒最大堆叠（范围 1 ~ 64）");
         ConfigFile.entry(builder, "crate_stack_size", String.valueOf(crateStackSize),
@@ -339,7 +341,8 @@ public final class WasteSettings {
         ConfigFile.entry(builder, "belt_max_store", String.valueOf(beltMaxStore),
                 "Maximum rounds cached in the ammo belt, 0 = unlimited", "弹链最多缓存多少发，0 = 不限");
 
-        builder.append("\n[filling]\n");
+        builder.append("\n#How boxes are consumed when filling / 装盒与装填时的消耗规则\n");
+        builder.append("[filling]\n");
         ConfigFile.entry(builder, "waste", String.valueOf(waste),
                 "true = consume a package even when it only partially fits (the rest is wasted)",
                 "true = 盒/箱装不满时也消耗，剩余被浪费");
@@ -354,7 +357,8 @@ public final class WasteSettings {
         builder.append("\t#装填目标搜索顺序，靠前的优先\n");
         builder.append("\tbox_priority = ").append(quoteList(boxPriority)).append('\n');
 
-        builder.append("\n[capacity]\n");
+        builder.append("\n#Per-item capacity overrides (rarely needed) / 按物品的容量覆盖（一般不需要）\n");
+        builder.append("[capacity]\n");
         builder.append("\t#Absolute capacity overrides, one per entry: \"item_id=1080\" or \"item_id#level=1080\"\n");
         builder.append("\t#绝对容量覆盖，每项写成 \"item_id=1080\" 或 \"item_id#level=1080\"\n");
         builder.append("\toverrides = ").append(quoteList(capacityEntries())).append('\n');
