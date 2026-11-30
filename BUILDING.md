@@ -4,7 +4,10 @@
 
 - JDK 17 —— 本机在 `D:\WorksTable\.tools\jdk-17.0.20.1+1`，**`java` 不在 PATH**，必须先设 `JAVA_HOME`
 - Gradle 8.1.1 —— 本机在 `D:\WorksTable\.tools\gradle-8.1.1`（IDEA 的「Gradle 分发」也要指到这里，Gradle 9 不被 ForgeGradle 6 支持）
-- Minecraft Forge 47.3.19（走 Gradle 缓存，本机可离线）
+- Gradle 缓存 —— `GRADLE_USER_HOME=D:\WorksTable\.gradle-home`（2026-11-28 重装系统后重建；旧的 C 盘缓存已不存在，所以**新机器第一次构建不能加 `--offline`**，实测 9 分 09 秒；缓存建好后离线 `clean build` 24 秒）
+- Git 2.56.1 —— 便携版在 `D:\WorksTable\.tools\PortableGit`（官方源被墙，用清华镜像装的）
+- 环境脚本 —— `. D:\WorksTable\.tools\env.ps1` 一次性设好 `JAVA_HOME` / `JDK21_HOME` / `GRADLE_USER_HOME` / `PATH`
+- Minecraft Forge 47.3.19（走 Gradle 缓存，缓存建好后可离线）
 - TACZ `1.20.1-1.2.0-hotfix` —— `libs/tacz-forge-1.20.1-1.2.0-hotfix.jar`，编译与运行都用它
   （`libs/tacz-1.20.1-1.1.8-hotfix2.jar` 是 1.1.8 时代的旧依赖，`build.gradle` 已不再引用，留着只是存档）
 - 可选 compile-only：Jade 11.13.3、WTHIT 8.21.1、Curios 5.14.1、JEI 15.59.0.210
@@ -18,9 +21,12 @@
 
 ```powershell
 $env:JAVA_HOME='D:\WorksTable\.tools\jdk-17.0.20.1+1'
-$env:Path="$env:JAVA_HOME\bin;$env:Path"
+$env:GRADLE_USER_HOME='D:\WorksTable\.gradle-home'
 & 'D:\WorksTable\.tools\gradle-8.1.1\bin\gradle.bat' -p 'D:\WorksTable\tacz-ammobox' build --no-daemon --offline --max-workers=1
 ```
+
+> 新机器 / 缓存被清空时：第一条命令**去掉 `--offline`**，先联网建缓存（约 9 分钟），之后再加回 `--offline`。
+> 仓库 `maven.createmod.net` 在本机超时，Create / Ponder / Flywheel 已放进 `local-maven/`，`build.gradle` 里 `local-maven` 排第一。
 
 3. 产物在 `build/libs/taczammobox-1.20.1-<版本>.jar`。
 
