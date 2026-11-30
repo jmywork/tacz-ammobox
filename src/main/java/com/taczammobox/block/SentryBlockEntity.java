@@ -1018,6 +1018,14 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
                 this.getBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
     }
 
+    /**
+     * Marks the gun for the next {@link #getUpdateTag()} so a player who only starts
+     * tracking this chunk later still receives it; see {@code SentryChunkSync}.
+     */
+    public void markGunDirty() {
+        this.syncGun = true;
+    }
+
     private void debug(String message, Object... args) {
         if (com.taczammobox.util.Debug.ON) {
             com.taczammobox.TaczAmmoBoxMod.LOGGER.info(message, args);
