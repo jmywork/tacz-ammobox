@@ -6,7 +6,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import net.minecraft.server.level.ServerPlayer;
 
 import com.tacz.guns.api.item.IAmmo;
 import com.taczammobox.item.PackagedAmmo;
@@ -16,10 +15,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * {@code slot < 0} means "use the main hand"; otherwise the client is asking to
@@ -47,21 +42,10 @@ public record FillPacket(int slot, int containerId)  implements CustomPacketPayl
         });
     }
 
-    private static final int COOLDOWN_TICKS = 2;
-    private static final Map<UUID, Long> LAST_FILL = new HashMap<>();
-
-    
-    
     public void handle(ServerPlayer player) {
         if (player == null) {
             return;
         }
-        long now = player.level().getGameTime();
-        Long last = LAST_FILL.get(player.getUUID());
-        if (last != null && now - last < COOLDOWN_TICKS) {
-            return;
-        }
-        LAST_FILL.put(player.getUUID(), now);
         com.taczammobox.TaczAmmoBoxMod.LOGGER.debug("[fill] server got slot={} hand={}", slot,
                 player.getMainHandItem().getItem());
 
@@ -106,9 +90,5 @@ public record FillPacket(int slot, int containerId)  implements CustomPacketPayl
         }
         sourceSlot.setChanged();
         menu.broadcastChanges();
-    }
-
-    public static void clear(UUID playerId) {
-        LAST_FILL.remove(playerId);
     }
 }
