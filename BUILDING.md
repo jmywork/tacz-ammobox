@@ -49,3 +49,16 @@ $py = 'C:\Users\jmy14\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\
   该解释器带 Pillow / numpy。`tools/gen_assets.py` 写 JSON 时已显式用 `newline="\n"`，
   否则 Windows 会写成 CRLF，与 `.gitattributes` 的 `* text=auto eol=lf` 打架。
 - 部署到测试实例前先确认没在跑游戏（替换运行中的 jar 会 `NoClassDefFoundError`）。
+
+## 测试实例部署路径 / Test instance mod folders
+
+本机两个测试实例（PCL 启动器，实例根 `D:\MC\mod工程测试`）：
+
+| 版本线 | 部署目录 | 当前 jar |
+|---|---|---|
+| 1.20.1（Forge 47.3.19） | `D:\MC\mod工程测试\versions\1.20.1-Forge_47.3.19\mods\` | `taczammobox-1.20.1-0.6.0-hotfix.jar` |
+| 1.21.1（NeoForge 21.1.268） | `D:\MC\mod工程测试\versions\1.21.1-NeoForge_21.1.268\mods\` | `taczammobox-1.21.1-0.6.0-hotfix-1.21.1.jar` |
+
+- 两个 `mods\` 目录里**只能有一个** `taczammobox-*.jar`；换版本时把旧 jar 改名成 `.old` / `.disabled`（加载器只认 `.jar`），不要直接删。
+- 版本号命名规则见 `RELEASE.md` §8（1.21.1 线 = 1.20.1 最后发布版号 + `-1.21.1`）。
+- 1.21.1 的产物由 `tacz-ammobox-1.21.1\tools\build.ps1` 生成（离线 javac），默认文件名是 `taczammobox-1.21.1-dev.jar`，拷进实例时按上表改名。
