@@ -157,7 +157,7 @@ license="GPL-3.0-only"
 
 [[mods]]
 modId="taczammobox"
-version="0.7.0-1.21.1-dev"
+version="0.6.0-hotfix-1.21.1-dev"
 displayName="TACZ: Ammo Box"
 authors="jmywork"
 logoFile="icon.png"
