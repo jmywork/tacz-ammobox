@@ -70,7 +70,7 @@ public final class GeneratedRecipes {
         });
     }
 
-    /** Writes box/crate recipes for every ammo type that has no packaged item yet. */
+    /** Writes box/crate/ammo recipes for every ammo type that has no shipped JSON. */
     private static int generate(Path root) throws IOException {
         Path recipes = root.resolve("data").resolve(TaczAmmoBoxMod.MOD_ID).resolve("recipe");
         Files.createDirectories(recipes);
@@ -84,21 +84,53 @@ public final class GeneratedRecipes {
 
         int written = 0;
         for (var type : AmmoTypes.all()) {
-                        String box = TaczAmmoBoxMod.MOD_ID + ":box_" + type.itemName();
+            // Built-in types ship their recipes in the jar; only config-registered types
+            // need generating. 1.20.1 injected these into the recipe manager at runtime,
+            // 1.21 takes them from this generated data pack instead.
+            if (AmmoTypes.isBuiltin(type.ammoId())) {
+                continue;
+            }
+            String box = TaczAmmoBoxMod.MOD_ID + ":box_" + type.itemName();
             String crate = TaczAmmoBoxMod.MOD_ID + ":crate_" + type.itemName();
             int rounds = com.taczammobox.util.AmmoBoxHelper.roundsPerBox(type);
             if (rounds <= 0) {
                 continue;
             }
 
-            // TACZ ammo is one item with the ammo id in a data component, so it cannot be
-            // referenced as "tacz:<ammo>" in a plain ingredient; only our own crate -> box
-            // conversion is generated here.
-            var unusedRounds = rounds;
-            // crate -> 9 boxes
+            // 9 boxes -> 1 crate
+            written += writeRecipe(recipes, type.itemName() + "_crate_from_boxes", box, 9, crate, 1);
+            // 1 crate -> 9 boxes
             written += writeRecipe(recipes, type.itemName() + "_boxes_from_crate", crate, 1, box, 9);
+            // 1 box -> one stack of TACZ ammo
+            written += writeAmmoRecipe(recipes, type.itemName() + "_ammo_from_box", box, type.ammoId().toString(), rounds);
         }
         return written;
+    }
+
+    /** {@code box -> tacz:ammo} needs the ammo id in TACZ's custom data component. */
+    private static int writeAmmoRecipe(Path dir, String name, String box, String ammoId, int rounds)
+            throws IOException {
+        JsonObject recipe = new JsonObject();
+        recipe.addProperty("type", "minecraft:crafting_shapeless");
+
+        JsonArray ingredients = new JsonArray();
+        JsonObject entry = new JsonObject();
+        entry.addProperty("item", box);
+        ingredients.add(entry);
+        recipe.add("ingredients", ingredients);
+
+        JsonObject out = new JsonObject();
+        out.addProperty("id", "tacz:ammo");
+        out.addProperty("count", rounds);
+        JsonObject components = new JsonObject();
+        JsonObject customData = new JsonObject();
+        customData.addProperty("AmmoId", ammoId);
+        components.add("minecraft:custom_data", customData);
+        out.add("components", components);
+        recipe.add("result", out);
+
+        Files.writeString(dir.resolve(name + ".json"), GSON.toJson(recipe) + NL, StandardCharsets.UTF_8);
+        return 1;
     }
 
     private static int writeRecipe(Path dir, String name, String ingredient, int ingredientCount,

@@ -46,6 +46,16 @@ public final class ClientSetup {
                 com.taczammobox.client.SatelliteRackScreen::new);
     }
 
+    /** Curios may be absent: only touch its classes when the mod is actually loaded. */
+    @SubscribeEvent
+    public static void clientSetup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+                AmmoBeltCurioRenderer.register();
+            }
+        });
+    }
+
     @SubscribeEvent
     public static void registerExtensions(RegisterClientExtensionsEvent event) {
         event.registerItem(new IClientItemExtensions() {
