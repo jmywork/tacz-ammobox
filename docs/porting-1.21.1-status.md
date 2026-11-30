@@ -16,6 +16,30 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build.ps1
 - 部署：复制到实例 mods（**务必在游戏关闭时复制**，覆盖运行中的 jar 会造成 class 加载失败）
 - 脚本注意点：UTF-8 BOM（PS 5.1 读中文路径）、argfile 需 UTF-8 无 BOM 且路径用正斜杠
 
+## 1.20.1 差距补齐（2026-11-30）
+
+按功能对照后补齐了这些原来缺的模块：
+
+| 模块 | 实现方式 |
+|---|---|
+| 指令系统（24 个子命令：reload/doctor/cleanup/priority/capacity…） | 移植 `AmmoBoxCommand` + `AmmoDoctor` + `OrphanCleanup` + `AmmoScanner` + `FeatureGuard` + `CompatSelfCheck` |
+| 容量 API | `api/AmmoBoxCapacityApi` + `AmmoBoxCapacityProvider`，并接进 `AmmoBoxHelper.capacity()` |
+| 白名单物品 | `entity_whitelist` 注册进 `ModItems` 与创造栏 |
+| 枪械工作台材料 | `taczammobox:attachment` 自定义原料（NeoForge `ICustomIngredient` + 注册 `IngredientType`） |
+| 第三方弹种配方 | 改为写进生成数据包（9 盒→箱、箱→9 盒、盒→散弹），不再运行时注入 |
+| 无限弹匣 | `TierMagazineHelper` 每 tick 把彩蛋弹匣补回容量（1.21 的 TACZ 自己扣弹，不再手动扣） |
+| 模型回退 | `ModelFallback`（配置新增弹种自动套通用模型；1.21 的烘焙表键是 `ModelResourceLocation`） |
+| 配置检查 | `ConfigCheck` |
+| 饰品佩戴模型 | `AmmoBeltWornModel` + `AmmoBeltCurioRenderer`（Curios 9.6 新版 `ICurioRenderer`，自己建 buffer 渲染） |
+| TACZ 弹药库兼容 | `AmmoStorageCompat`（右键把盒/箱倒进 TACZ 1.2.0 的弹药库方块） |
+
+**刻意没做的**：
+
+- WTHIT 兼容——1.21.1 实例没装 WTHIT，动态信息由 Jade 覆盖；
+- `ClientConfigCheck`——其作用已被 `SettingsPacket` + `PlayerJoinHandler` 取代；
+- `SentryBlockItem`——1.21.1 里客户端物品渲染已由 `ClientSetup` 的 `RegisterClientExtensionsEvent` 统一注册；
+- DCSharp 兼容——用户确认 1.21.1 不做。
+
 ## 验收记录
 
 ### 已验收（用户 2026-11-30 确认）
