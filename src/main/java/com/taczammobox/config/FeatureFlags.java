@@ -123,74 +123,50 @@ public final class FeatureFlags {
     }
 
     public static void load() {
-        Path file = file();
-        try {
-            if (!Files.exists(file)) {
-                save();
-                return;
-            }
-            JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
-            autoFire = bool(root, "autoFire", autoFire);
-            capacityOverride = bool(root, "capacityOverride", capacityOverride);
-            rpmOverride = bool(root, "rpmOverride", rpmOverride);
-            belt = bool(root, "belt", belt);
-            ammoChain = bool(root, "ammoChain", ammoChain);
-            ammoFactory = bool(root, "ammoFactory", ammoFactory);
-            easterEggTab = bool(root, "easterEggTab", easterEggTab);
-            createCompat = bool(root, "createCompat", createCompat);
-            safeMode = bool(root, "safeMode", safeMode);
-            energy = bool(root, "energy", energy);
-            // Persist new keys and comments for configs written by older versions.
-            save();
-        } catch (Exception exception) {
-            TaczAmmoBoxMod.LOGGER.error("Failed to read feature flags, using defaults", exception);
-        }
+        TomlConfig config = ConfigFile.load();
+        autoFire = config.getBool("features.auto_fire", autoFire);
+        capacityOverride = config.getBool("features.capacity_override", capacityOverride);
+        rpmOverride = config.getBool("features.rpm_override", rpmOverride);
+        belt = config.getBool("features.belt", belt);
+        ammoChain = config.getBool("features.ammo_chain", ammoChain);
+        ammoFactory = config.getBool("features.ammo_factory", ammoFactory);
+        easterEggTab = config.getBool("features.easter_egg_tab", easterEggTab);
+        createCompat = config.getBool("features.create_compat", createCompat);
+        safeMode = config.getBool("features.safe_mode", safeMode);
+        energy = config.getBool("features.energy", energy);
     }
 
-    private static boolean bool(JsonObject root, String key, boolean fallback) {
-        return root.has(key) ? root.get(key).getAsBoolean() : fallback;
-    }
-
+    /** Writes the current flags back (the file is shared with the energy settings). */
     private static void save() {
-        Path file = file();
-        try {
-            Files.createDirectories(file.getParent());
-            JsonObject root = new JsonObject();
-            root.addProperty("_comment_cn",
-                    "autoFire: 自动击发弹匣总开关; capacityOverride: 弹匣容量覆盖(30/45/60); rpmOverride: 射速覆盖(400/600/800); belt: 自动供弹弹链; easterEggTab: 彩蛋物品是否出现在创造栏; createCompat: Create 部署器兼容; safeMode: 总开关，关掉所有对其它模组的行为改动(物品与机器仍可用); energy: 机器/炮台是否消耗 FE（默认关，数值见 energy.json；开启后已放下的方块要拆掉重放才会挂上能量口）. 修改后执行 /taczammobox reload");
-            root.addProperty("_comment_en",
-                    "autoFire: auto-fire magazine master switch; capacityOverride: magazine capacity override; rpmOverride: RPM override; belt: auto-feeding ammo belt; easterEggTab: show the easter-egg items in the creative tab; createCompat: Create deployer compatibility; safeMode: disable all cross-mod behaviour (items and machines still work); energy: Forge Energy for machines/sentries (off by default, rates in energy.json; blocks placed before enabling must be broken and replaced to get the energy port). Run /taczammobox reload after editing.");
-
-            JsonArray examplesCn = new JsonArray();
-            examplesCn.add("TACZ 更新后弹匣行为异常: \"safeMode\": true 或 \"autoFire\": false");
-            examplesCn.add("只想关射速覆盖: \"rpmOverride\": false");
-            examplesCn.add("服主不想要弹链: \"belt\": false");
-            root.add("_examples_cn", examplesCn);
-
-            JsonArray examplesEn = new JsonArray();
-            examplesEn.add("TACZ update broke the magazine: \"safeMode\": true or \"autoFire\": false");
-            examplesEn.add("Keep vanilla RPM: \"rpmOverride\": false");
-            examplesEn.add("Disable the belt: \"belt\": false");
-            root.add("_examples_en", examplesEn);
-
-            root.addProperty("autoFire", autoFire);
-            root.addProperty("capacityOverride", capacityOverride);
-            root.addProperty("rpmOverride", rpmOverride);
-            root.addProperty("belt", belt);
-            root.addProperty("ammoChain", ammoChain);
-            root.addProperty("ammoFactory", ammoFactory);
-            root.addProperty("easterEggTab", easterEggTab);
-            root.addProperty("createCompat", createCompat);
-            root.addProperty("safeMode", safeMode);
-            root.addProperty("energy", energy);
-            Files.writeString(file, GSON.toJson(root), StandardCharsets.UTF_8);
-        } catch (Exception exception) {
-            TaczAmmoBoxMod.LOGGER.error("Failed to save feature flags", exception);
-        }
+        ConfigFile.save();
     }
 
-    private static Path file() {
-        return FMLPaths.CONFIGDIR.get().resolve("taczammobox").resolve("features.json");
+    /** Called by {@link ConfigFile#save()}; appends the [features] section. */
+    static void appendSections(StringBuilder builder) {
+        builder.append("\n[features]\n");
+        ConfigFile.entry(builder, "auto_fire", String.valueOf(autoFire),
+                "Auto-fire magazines (bolt skip, capacity and RPM overrides)",
+                "自动击发弹匣（跳过拉栓、容量与射速覆盖）");
+        ConfigFile.entry(builder, "capacity_override", String.valueOf(capacityOverride),
+                "Apply the magazine capacity override", "应用弹匣容量覆盖");
+        ConfigFile.entry(builder, "rpm_override", String.valueOf(rpmOverride),
+                "Apply the magazine RPM override", "应用弹匣射速覆盖");
+        ConfigFile.entry(builder, "belt", String.valueOf(belt),
+                "Ammo belt auto-feeding", "自动供弹弹链");
+        ConfigFile.entry(builder, "ammo_chain", String.valueOf(ammoChain),
+                "Reload from boxed/crated ammo with the chain", "弹链从盒装/箱装弹药换弹");
+        ConfigFile.entry(builder, "ammo_factory", String.valueOf(ammoFactory),
+                "Ammo assembler and its intermediate items", "弹药装配机与中间物品");
+        ConfigFile.entry(builder, "easter_egg_tab", String.valueOf(easterEggTab),
+                "Show the easter-egg items in the creative tab", "创造栏显示彩蛋物品");
+        ConfigFile.entry(builder, "create_compat", String.valueOf(createCompat),
+                "Create deployer compatibility", "Create 部署器兼容");
+        ConfigFile.entry(builder, "safe_mode", String.valueOf(safeMode),
+                "Disable all cross-mod behaviour (items and machines keep working)",
+                "关闭所有跨模组行为（物品与机器仍可用）");
+        ConfigFile.entry(builder, "energy", String.valueOf(energy),
+                "Forge Energy for machines and sentries; blocks placed before enabling must be replaced",
+                "机器/炮台消耗 FE；开启前已放下的方块需要拆掉重放");
     }
 
     /** Human readable snapshot for the startup log. */

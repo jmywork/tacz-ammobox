@@ -33,6 +33,8 @@ public class TaczAmmoBoxMod {
         AmmoTypes.init();
         WasteSettings.load();
         FeatureFlags.load();
+        com.taczammobox.config.EnergySettings.load();
+        com.taczammobox.config.ConfigFile.save();
         AutoFireTier.init();
         AmmoFactorySettings.load();
         CompatSelfCheck.run();

@@ -323,6 +323,7 @@ public final class AmmoBoxCommand {
         WasteSettings.load();
         com.taczammobox.config.FeatureFlags.load();
         com.taczammobox.config.EnergySettings.load();
+        com.taczammobox.config.ConfigFile.save();
         com.taczammobox.util.AutoFireTier.init();
         com.taczammobox.config.AmmoFactorySettings.load();
         com.taczammobox.util.AssemblerRecipes.invalidate();
