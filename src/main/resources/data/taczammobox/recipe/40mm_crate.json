@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "taczammobox:box_40mm"
+    },
+    {
+      "item": "taczammobox:box_40mm"
+    },
+    {
+      "item": "taczammobox:box_40mm"
+    },
+    {
+      "item": "taczammobox:box_40mm"
+    },
+    {
+      "item": "taczammobox:box_40mm"
+    },
+    {
+      "item": "taczammobox:box_40mm"
+    },
+    {
+      "item": "taczammobox:box_40mm"
+    },
+    {
+      "item": "taczammobox:box_40mm"
+    },
+    {
+      "item": "taczammobox:box_40mm"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "taczammobox:crate_40mm"
+  }
+}

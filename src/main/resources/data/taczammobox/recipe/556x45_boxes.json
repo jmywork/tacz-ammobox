@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "taczammobox:crate_556x45"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "taczammobox:box_556x45"
+  }
+}

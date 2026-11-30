@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "taczammobox:box_45_70"
+    }
+  ],
+  "result": {
+    "count": 48,
+    "components": {
+      "minecraft:custom_data": {
+        "AmmoId": "tacz:45_70"
+      }
+    },
+    "id": "tacz:ammo"
+  }
+}

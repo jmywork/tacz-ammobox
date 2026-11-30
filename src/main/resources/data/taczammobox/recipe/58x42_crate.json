@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "taczammobox:box_58x42"
+    },
+    {
+      "item": "taczammobox:box_58x42"
+    },
+    {
+      "item": "taczammobox:box_58x42"
+    },
+    {
+      "item": "taczammobox:box_58x42"
+    },
+    {
+      "item": "taczammobox:box_58x42"
+    },
+    {
+      "item": "taczammobox:box_58x42"
+    },
+    {
+      "item": "taczammobox:box_58x42"
+    },
+    {
+      "item": "taczammobox:box_58x42"
+    },
+    {
+      "item": "taczammobox:box_58x42"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "taczammobox:crate_58x42"
+  }
+}

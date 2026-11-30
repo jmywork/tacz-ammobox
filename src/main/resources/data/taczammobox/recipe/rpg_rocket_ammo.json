@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "taczammobox:box_rpg_rocket"
+    }
+  ],
+  "result": {
+    "count": 6,
+    "components": {
+      "minecraft:custom_data": {
+        "AmmoId": "tacz:rpg_rocket"
+      }
+    },
+    "id": "tacz:ammo"
+  }
+}
