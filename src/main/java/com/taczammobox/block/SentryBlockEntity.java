@@ -336,6 +336,8 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
     private long lastBeepTick;
     private long lockTick;
     private long pendingUnlockBeep;
+    /** Earliest tick the next lock/transfer beep may play. */
+    private long nextBeepTick;
     /** Tick the current target was lost; 0 when locked or idle. */
     private long retargetSince;
     private static final int LOCK_DELAY = 8;
@@ -398,14 +400,9 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             if (targetId != 0) {
                 boolean retarget = this.retargetSince != 0L
                         && now - this.retargetSince <= com.taczammobox.config.SentryConfig.unlockGraceTicks;
-                if (retarget) {
-                    this.playSound(com.taczammobox.registry.ModSounds.SENTRY_TRANSFER.get(), 1.0F);
-                } else {
-                    this.playSound(com.taczammobox.registry.ModSounds.SENTRY_LOCK.get(), 1.0F);
-                }
+                this.beepForTarget(now, retarget);
                 this.retargetSince = 0L;
                 this.pendingUnlockBeep = 0L;
-                this.lastBeepTick = now;
                 this.lockTick = now;
             } else {
                 // do not beep yet: wait out the grace window first
@@ -650,6 +647,33 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             }
         }
         return taken;
+    }
+
+    /**
+     * Lock/transfer beep, throttled so a pack of mobs cannot rattle it.
+     *
+     * <p>A swing wider than {@code transferSwingDegrees} plays the transfer chirp and
+     * blocks the next beep for {@code transferCooldownTicks}; anything smaller plays the
+     * plain lock beep and is limited by {@code transferQuietTicks}. Holding the same
+     * target never beeps at all.</p>
+     */
+    private void beepForTarget(long now, boolean retarget) {
+        if (now < this.nextBeepTick || this.target == null) {
+            return;
+        }
+        double dx = this.target.getX() - (this.worldPosition.getX() + 0.5D);
+        double dz = this.target.getZ() - (this.worldPosition.getZ() + 0.5D);
+        float bearing = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float swing = Math.abs(net.minecraft.util.Mth.wrapDegrees(bearing - this.gimbal));
+        boolean bigSwing = swing > com.taczammobox.config.SentryConfig.transferSwingDegrees;
+        this.playSound((retarget || bigSwing)
+                ? com.taczammobox.registry.ModSounds.SENTRY_TRANSFER.get()
+                : com.taczammobox.registry.ModSounds.SENTRY_LOCK.get(), 1.0F);
+        this.lastBeepTick = now;
+        long gap = bigSwing
+                ? com.taczammobox.config.SentryConfig.transferCooldownTicks
+                : com.taczammobox.config.SentryConfig.transferQuietTicks;
+        this.nextBeepTick = now + Math.max(0L, gap);
     }
 
     private void playSound(net.minecraft.sounds.SoundEvent event, float pitch) {

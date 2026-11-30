@@ -34,7 +34,7 @@ public final class SentryConfig {
     // ---- audio ----
     public static float soundVolume = 1.6F;
     public static float transferSwingDegrees = 30.0F;
-    public static int transferCooldownTicks = 6;
+    public static int transferCooldownTicks = 60;
     public static int transferQuietTicks = 25;
     /**
      * How long a lost target may stay gone before the unlock beep plays. Keep it longer
