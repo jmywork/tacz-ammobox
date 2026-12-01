@@ -2,20 +2,13 @@ package com.taczammobox.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.tacz.guns.api.item.IAttachment;
 import com.taczammobox.TaczAmmoBoxMod;
 import com.taczammobox.util.AmmoChainHelper;
 import com.taczammobox.util.AutoFireTier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.loading.FMLPaths;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -90,7 +83,7 @@ public final class FeatureFlags {
         return safeMode;
     }
 
-    /** Forge Energy gate for the machines and sentries (config: {@code energy.json}). */
+    /** Forge Energy gate for the machines and sentries (config: {@code taczammobox-common.toml}). */
     public static boolean energy() {
         return energy && !safeMode;
     }

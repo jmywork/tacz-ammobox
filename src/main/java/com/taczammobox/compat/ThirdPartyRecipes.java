@@ -48,6 +48,7 @@ public final class ThirdPartyRecipes {
             @Override
             protected void apply(Void value, ResourceManager resourceManager, ProfilerFiller profiler) {
                 try {
+                    com.taczammobox.util.AssemblerRecipes.invalidate();
                     inject(event.getServerResources().getRecipeManager());
                 } catch (Exception exception) {
                     TaczAmmoBoxMod.LOGGER.error("Third-party recipe injection failed; generated data pack remains the fallback",

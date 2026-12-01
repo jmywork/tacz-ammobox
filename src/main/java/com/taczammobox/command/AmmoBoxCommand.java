@@ -356,6 +356,7 @@ public final class AmmoBoxCommand {
             source.sendFailure(Component.translatable("command.taczammobox.capacity.player_only"));
             return 0;
         }
+        com.taczammobox.util.AssemblerRecipes.invalidate();
         server.reloadResources(server.getPackRepository().getSelectedIds())
                 .thenRun(() -> source.sendSuccess(
                         () -> Component.translatable("command.taczammobox.reloadrecipes.done"), true))
@@ -598,7 +599,11 @@ public final class AmmoBoxCommand {
                     String ammoId = entry.getKey().toString();
                     object.addProperty("ammo", ammoId);
                     object.addProperty("id", AmmoTypes.sanitizeItemName(entry.getKey().getPath()));
-                    String nameKey = entry.getValue().getPojo().getName();
+                    var pojo = entry.getValue().getPojo();
+                    if (pojo == null) {
+                        return;   // a broken third-party pack entry must not kill the command
+                    }
+                    String nameKey = pojo.getName();
                     if (nameKey != null && !nameKey.isBlank()) {
                         object.addProperty("nameKey", nameKey);
                     }

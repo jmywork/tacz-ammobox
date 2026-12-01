@@ -2,16 +2,9 @@ package com.taczammobox.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.taczammobox.TaczAmmoBoxMod;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.fml.loading.FMLPaths;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -20,7 +13,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Runtime toggle, persisted in {@code config/taczammobox/settings.json} and
+ * Runtime toggle, persisted in {@code config/taczammobox-common.toml} and
  * changed with {@code /taczammobox waste <true|false>}.
  *
  * <p>One shared switch: when enabled, both a single box and a crate may be
