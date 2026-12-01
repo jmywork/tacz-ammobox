@@ -358,6 +358,11 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
     /** Sound feedback (UN style): beep on lock, double high beep on unlock. */
     private int lastTargetId;
     private long lastBeepTick;
+    /** Aim point computed this tick, reused by steering and by the trigger. */
+    private net.minecraft.world.entity.LivingEntity aimCacheTarget;
+    private net.minecraft.world.phys.Vec3 aimCacheValue;
+    private long aimCacheTick = Long.MIN_VALUE;
+    private boolean aimCacheValid;
     private long lockTick;
     /** Earliest tick the next lock/transfer beep may play. */
     private long nextBeepTick;
@@ -576,6 +581,12 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         if (this.level == null) {
             return null;
         }
+        // Steering and the trigger both ask for the same answer in the same tick, and each
+        // answer costs up to four block raycasts; compute it once.
+        long now = this.level.getGameTime();
+        if (this.aimCacheValid && this.aimCacheTarget == target && this.aimCacheTick == now) {
+            return this.aimCacheValue;
+        }
         var from = new net.minecraft.world.phys.Vec3(this.worldPosition.getX() + 0.5D,
                 this.worldPosition.getY() + GUN_MOUNT_HEIGHT, this.worldPosition.getZ() + 0.5D);
         var box = target.getBoundingBox();
@@ -593,9 +604,17 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
                     net.minecraft.world.level.ClipContext.Fluid.NONE, null));
             if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS
                     || hit.getLocation().distanceToSqr(from) >= candidate.distanceToSqr(from) - 0.04D) {
+                this.aimCacheTarget = target;
+                this.aimCacheValue = candidate;
+                this.aimCacheTick = now;
+                this.aimCacheValid = true;
                 return candidate;
             }
         }
+        this.aimCacheTarget = target;
+        this.aimCacheValue = null;
+        this.aimCacheTick = now;
+        this.aimCacheValid = true;
         return null;
     }
 

@@ -43,6 +43,13 @@ public final class AmmoBoxHelper {
     public static final int BOXES_PER_CRATE = 9;
     private static final int FALLBACK_ROUNDS = 60;
     private static final Map<String, Integer> CAPACITY_CACHE = new HashMap<>();
+    /** Result cache keyed by the item itself, checked before any string building. */
+    private record CapacityKey(net.minecraft.world.item.Item item, int level,
+                               net.minecraft.resources.ResourceLocation ammo) {
+    }
+    private record CapacityResult(int generation, int value) {
+    }
+    private static final Map<CapacityKey, CapacityResult> CAPACITY_FAST = new HashMap<>();
     /** Set once the optional capacity API could not be loaded; keeps the tick path cheap. */
     private static boolean CAPACITY_API_FAILED;
 
@@ -606,6 +613,19 @@ public final class AmmoBoxHelper {
     }
 
     public static int capacity(IAmmoBox ammoBox, ItemStack stack, AmmoType type) {
+        // The loader asks for this several times per tick; answer from the triple-keyed
+        // cache before doing any registry lookup, config lookup or string building.
+        CapacityKey fastKey = new CapacityKey(stack.getItem(), ammoBox.getAmmoLevel(stack), type.ammoId());
+        CapacityResult fast = CAPACITY_FAST.get(fastKey);
+        if (fast != null && fast.generation() == WasteSettings.capacityGeneration()) {
+            return fast.value();
+        }
+        int computed = computeCapacity(ammoBox, stack, type);
+        CAPACITY_FAST.put(fastKey, new CapacityResult(WasteSettings.capacityGeneration(), computed));
+        return computed;
+    }
+
+    private static int computeCapacity(IAmmoBox ammoBox, ItemStack stack, AmmoType type) {
         String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         int level = ammoBox.getAmmoLevel(stack);
         Integer override = WasteSettings.boxCapacity(itemId, level, type.ammoId());
@@ -709,6 +729,7 @@ public final class AmmoBoxHelper {
 
     public static void clearCapacityCache() {
         CAPACITY_CACHE.clear();
+        CAPACITY_FAST.clear();
     }
 
     /**

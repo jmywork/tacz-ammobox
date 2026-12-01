@@ -45,6 +45,8 @@ public final class WasteSettings {
     private static String capacityRounding = "round";
     private static List<String> boxPriority = new ArrayList<>(BOX_PRIORITY_OPTIONS);
     private static final Map<String, Integer> BOX_CAPACITY = new HashMap<>();
+    /** Bumped whenever the capacity overrides change, so lookup caches can invalidate. */
+    private static int capacityGeneration;
     private static final Map<String, Double> BOX_MULTIPLIER = new HashMap<>();
 
     private WasteSettings() {
@@ -248,7 +250,12 @@ public final class WasteSettings {
         return Map.copyOf(BOX_MULTIPLIER);
     }
 
+    public static int capacityGeneration() {
+        return capacityGeneration;
+    }
+
     public static void load() {
+        capacityGeneration++;
         TomlConfig config = ConfigFile.load();
         waste = config.getBool("filling.waste", waste);
         autoRefill = config.getBool("filling.auto_refill", autoRefill);
@@ -320,6 +327,7 @@ public final class WasteSettings {
     }
 
     private static void save() {
+        capacityGeneration++;
         ConfigFile.save();
     }
 

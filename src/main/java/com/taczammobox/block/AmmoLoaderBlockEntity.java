@@ -228,8 +228,9 @@ public class AmmoLoaderBlockEntity extends BlockEntity implements MenuProvider,
             return;
         }
         if (be.inputBoxIsFull()) {
+            // The inventory callback marks the entity dirty when a box really moves; a
+            // blocked output must not keep the chunk dirty every tick.
             be.moveBoxToOutput();
-            be.setChanged();
         }
         if (be.canProcess()) {
             // Pay FE only while actually processing; without power the run pauses.

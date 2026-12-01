@@ -104,7 +104,14 @@ public class SatelliteRackItem extends Item {
         if (slot < 0 || slot >= SLOTS) {
             return ItemStack.EMPTY;
         }
-        return guns(rack).get(slot);
+        // Parse only the requested slot: the rack GUI asks for each of the 10 slots every
+        // tick, and parsing all ten per slot turned that into ~100 deserialisations.
+        CompoundTag tag = rack.getTag();
+        if (tag == null) {
+            return ItemStack.EMPTY;
+        }
+        ListTag list = tag.getList(TAG_GUNS, Tag.TAG_COMPOUND);
+        return slot < list.size() ? ItemStack.of(list.getCompound(slot)) : ItemStack.EMPTY;
     }
 
     public static void setGun(ItemStack rack, int slot, ItemStack gun) {
