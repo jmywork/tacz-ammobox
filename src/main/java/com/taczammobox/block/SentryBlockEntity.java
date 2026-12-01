@@ -248,6 +248,13 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         this.cache.forEach((id, rounds) -> cached.putInt(id.toString(), rounds));
         tag.put("Cache", cached);
         this.feBuffer.saveFe(tag, "Fe");
+        // The mounted gun also travels in the saved data: chunk packets carry the
+        // block entity from here, so a re-entering player would otherwise get an
+        // empty gun slot until the sync flag happened to be set again.
+        var mountedGun = gun();
+        if (!mountedGun.isEmpty()) {
+            tag.put("Gun", mountedGun.save(registries, new CompoundTag()));
+        }
     }
 
     @Override
@@ -302,13 +309,12 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         CompoundTag tag = new CompoundTag();
         // The client renderer needs the mounted gun, but only on world load and when it
         // changes - not on every angle update.
-        if (this.syncGun) {
-            this.syncGun = false;
-            // 1.21 refuses to encode an empty stack, and a sentry without a gun is normal.
-            var mounted = gun();
-            if (!mounted.isEmpty()) {
-                tag.put("Gun", mounted.save(registries, new CompoundTag()));
-            }
+        // The gun always travels with the update tag: chunk packets carry block
+        // entities through this method, so a player re-entering the world would
+        // otherwise get an empty gun slot until the next gun change.
+        var mounted = gun();
+        if (!mounted.isEmpty()) {
+            tag.put("Gun", mounted.save(registries, new CompoundTag()));
         }
         tag.putFloat("Gimbal", this.gimbal);
         tag.putFloat("Pitch", this.pitch);
