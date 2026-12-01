@@ -37,6 +37,8 @@ public final class ModNetwork {
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(VERSION);
+        registrar.playToClient(SentryAnglesPacket.TYPE, SentryAnglesPacket.STREAM_CODEC,
+                SentryAnglesPacket::handle);
         registrar.playToClient(SettingsPacket.TYPE, SettingsPacket.STREAM_CODEC,
                 SettingsPacket::handle);
         registrar.playToServer(SortPacket.TYPE, SortPacket.STREAM_CODEC, SortPacket::handle);

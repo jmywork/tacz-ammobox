@@ -132,6 +132,15 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         }
     }
 
+    /** Client-side: angles received from {@code SentryAnglesPacket}. */
+    public void applyRemoteAngles(float gimbal, float pitch, float homeYaw) {
+        this.gimbal = gimbal;
+        this.pitch = pitch;
+        this.homeYaw = homeYaw;
+        this.renderGimbal = gimbal;
+        this.renderPitch = pitch;
+    }
+
     public float gimbal() {
         return this.gimbal;
     }
@@ -248,13 +257,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         this.cache.forEach((id, rounds) -> cached.putInt(id.toString(), rounds));
         tag.put("Cache", cached);
         this.feBuffer.saveFe(tag, "Fe");
-        // The mounted gun also travels in the saved data: chunk packets carry the
-        // block entity from here, so a re-entering player would otherwise get an
-        // empty gun slot until the sync flag happened to be set again.
-        var mountedGun = gun();
-        if (!mountedGun.isEmpty()) {
-            tag.put("Gun", mountedGun.save(registries, new CompoundTag()));
-        }
     }
 
     @Override
@@ -474,7 +476,14 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             this.lastSyncTick = now;
             this.lastSentGimbal = this.gimbal;
             this.lastSentPitch = this.pitch;
-            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+            // Angles go in their own slim payload: a block update would drag the gun's
+            // NBT along on every tick the head turns.
+            if (this.level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingChunk(
+                        serverLevel, new net.minecraft.world.level.ChunkPos(this.worldPosition),
+                        new com.taczammobox.network.SentryAnglesPacket(
+                                this.worldPosition, this.gimbal, this.pitch, this.homeYaw));
+            }
         }
         if (now - this.lastDirtyTick >= 20L) {
             this.lastDirtyTick = now;
