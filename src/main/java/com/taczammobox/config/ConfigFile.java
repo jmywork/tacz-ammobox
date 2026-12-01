@@ -38,6 +38,13 @@ public final class ConfigFile {
         if (loading) {
             return;
         }
+        if (TomlConfig.lastReadFailed() && java.nio.file.Files.exists(path())) {
+            // Writing the defaults back would erase whatever the player had; leave the
+            // broken file alone so it can be fixed by hand.
+            TaczAmmoBoxMod.LOGGER.warn(
+                    "[taczammobox] not rewriting {} because reading it failed", path());
+            return;
+        }
         Path file = path();
         try {
             Files.createDirectories(file.getParent());

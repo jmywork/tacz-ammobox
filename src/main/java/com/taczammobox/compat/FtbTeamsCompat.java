@@ -30,8 +30,9 @@ public final class FtbTeamsCompat {
         if (initialised) {
             return teamManager != null;
         }
-        initialised = true;
         if (!ModList.get().isLoaded("ftbteams")) {
+            // No FTB Teams at all: latch that answer, there is nothing to retry.
+            initialised = true;
             return false;
         }
         try {
@@ -50,6 +51,7 @@ public final class FtbTeamsCompat {
             }
             arePlayersInSameTeam = teamManager.getClass()
                     .getMethod("arePlayersInSameTeam", UUID.class, UUID.class);
+            initialised = true;   // latch only a definite success
             return true;
         } catch (Throwable ignored) {
             teamManager = null;

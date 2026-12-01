@@ -23,6 +23,7 @@ public final class SettingsSync {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             FillPacket.clear(player.getUUID());
+            SortPacket.clear(player.getUUID());
         }
     }
 }

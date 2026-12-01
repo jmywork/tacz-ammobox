@@ -49,6 +49,7 @@ public final class ClientSetup {
     public static void onRegisterLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(com.taczammobox.client.model.SentryModel.LAYER,
                 com.taczammobox.client.model.SentryModel::createBodyLayer);
-        SentryRenderConfig.load();
+        // Render distances live in the sentry config file; load it once on the client.
+        com.taczammobox.config.SentryConfig.load();
     }
 }

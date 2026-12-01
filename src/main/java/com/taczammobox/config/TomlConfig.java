@@ -15,12 +15,20 @@ import java.util.Map;
  * while the files still look and behave like a normal Forge config.</p>
  */
 public final class TomlConfig {
+    /** True when the last {@link #read(Path)} hit a read/parse error. */
+    private static volatile boolean failed;
+
+    public static boolean lastReadFailed() {
+        return failed;
+    }
+
     private final Map<String, String> values = new LinkedHashMap<>();
 
     private TomlConfig() {
     }
 
     public static TomlConfig read(Path file) {
+        failed = false;
         TomlConfig config = new TomlConfig();
         if (!Files.exists(file)) {
             return config;
@@ -48,8 +56,13 @@ public final class TomlConfig {
                 }
                 config.values.put(section.isEmpty() ? key : section + "." + key, value);
             }
-        } catch (Exception ignored) {
-            // A broken file falls back to the defaults the caller passes in.
+        } catch (Exception exception) {
+            // A broken file falls back to the defaults the caller passes in, but the
+            // player must be able to see why their settings were ignored - and the
+            // caller must not write the defaults back over the broken file.
+            failed = true;
+            com.taczammobox.TaczAmmoBoxMod.LOGGER.warn(
+                    "[taczammobox] could not read {}; using defaults", file, exception);
         }
         return config;
     }
