@@ -48,8 +48,11 @@ public final class TomlConfig {
                 }
                 config.values.put(section.isEmpty() ? key : section + "." + key, value);
             }
-        } catch (Exception ignored) {
-            // A broken file falls back to the defaults the caller passes in.
+        } catch (Exception exception) {
+            // A broken file falls back to the defaults the caller passes in, but the
+            // player must be able to see why their settings were ignored.
+            com.taczammobox.TaczAmmoBoxMod.LOGGER.warn(
+                    "[taczammobox] could not read {}; using defaults", file, exception);
         }
         return config;
     }

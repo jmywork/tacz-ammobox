@@ -79,7 +79,10 @@ public final class SentryConfig {
             renderDistance = readSectionInt(json, "rendering", "renderDistance", renderDistance, 16, 256);
             gunRenderDistance = readSectionInt(json, "rendering", "gunRenderDistance", gunRenderDistance, 8, 256);
             solidModel = readSectionBool(json, "rendering", "solidModel", solidModel);
-        } catch (Exception ignored) {
+        } catch (Exception exception) {
+            com.taczammobox.TaczAmmoBoxMod.LOGGER.warn(
+                    "[taczammobox] could not read the sentry settings; the values before the broken entry stay, "
+                            + "everything after it uses defaults", exception);
             // a broken config must never stop the mod from loading
         }
     }

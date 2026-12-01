@@ -18,7 +18,9 @@ import java.util.Map;
 public final class SentryScanner {
     private static final int CELL_SHIFT = 4;          // 16 blocks
     private static final long CACHE_TICKS = 10L;
-    private static final Map<Level, Map<Long, Entry>> CACHE = new HashMap<>();
+    // Weak keys: a ServerLevel must not be kept alive by this cache after it unloads.
+    private static final Map<Level, Map<Long, Entry>> CACHE =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
     private SentryScanner() {
     }

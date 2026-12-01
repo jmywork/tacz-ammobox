@@ -36,6 +36,12 @@ public final class AmmoStorageCompat {
 
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        // Everything below talks to TACZ internals from a main-thread interaction event:
+        // a changed signature must disable this compatibility, not crash the interaction.
+        com.taczammobox.util.FeatureGuard.run("compat.ammo_storage", () -> handle(event));
+    }
+
+    private static void handle(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
         ItemStack held = player.getItemInHand(event.getHand());
         if (!(held.getItem() instanceof PackagedAmmo packaged)) {
