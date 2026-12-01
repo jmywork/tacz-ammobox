@@ -136,11 +136,6 @@ public final class FeatureFlags {
         energy = config.getBool("features.energy", energy);
     }
 
-    /** Writes the current flags back (the file is shared with the energy settings). */
-    private static void save() {
-        ConfigFile.save();
-    }
-
     /** Called by {@link ConfigFile#save()}; appends the [features] section. */
     static void appendSections(StringBuilder builder) {
         builder.append("\n#Master switches for the behaviour of the mod / 模组各功能的总开关\n");

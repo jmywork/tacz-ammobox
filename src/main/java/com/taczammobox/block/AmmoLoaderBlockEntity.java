@@ -292,7 +292,7 @@ public class AmmoLoaderBlockEntity extends BlockEntity implements MenuProvider,
         ItemStack output = inventory.getStackInSlot(SLOT_BOX_OUT);
         if (source.getItem() instanceof PackagedAmmo pkg) {
             int rounds = AmmoBoxHelper.roundsPerBox(type) * pkg.boxesPerItem();
-            if (!false && space < rounds) {
+            if (space < rounds) {
                 return false;
             }
             int toAdd = Math.min(space, rounds);

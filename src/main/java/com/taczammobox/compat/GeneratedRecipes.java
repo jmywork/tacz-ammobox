@@ -82,6 +82,9 @@ public final class GeneratedRecipes {
         meta.add("pack", pack);
         Files.writeString(root.resolve("pack.mcmeta"), GSON.toJson(meta) + NL, StandardCharsets.UTF_8);
 
+        // Files this run should leave behind; anything else in the folder is stale and
+        // would otherwise keep loading as a broken recipe for a removed ammo type.
+        java.util.Set<String> expected = new java.util.HashSet<>();
         int written = 0;
         for (var type : AmmoTypes.all()) {
             // Built-in types ship their recipes in the jar; only config-registered types
@@ -98,18 +101,20 @@ public final class GeneratedRecipes {
             }
 
             // 9 boxes -> 1 crate
-            written += writeRecipe(recipes, type.itemName() + "_crate_from_boxes", box, 9, crate, 1);
+            written += writeRecipe(recipes, type.itemName() + "_crate_from_boxes", box, 9, crate, 1, expected);
             // 1 crate -> 9 boxes
-            written += writeRecipe(recipes, type.itemName() + "_boxes_from_crate", crate, 1, box, 9);
+            written += writeRecipe(recipes, type.itemName() + "_boxes_from_crate", crate, 1, box, 9, expected);
             // 1 box -> one stack of TACZ ammo
-            written += writeAmmoRecipe(recipes, type.itemName() + "_ammo_from_box", box, type.ammoId().toString(), rounds);
+            written += writeAmmoRecipe(recipes, type.itemName() + "_ammo_from_box", box,
+                    type.ammoId().toString(), rounds, expected);
         }
-        return written;
+        prune(recipes, expected);
+        return expected.size();
     }
 
     /** {@code box -> tacz:ammo} needs the ammo id in TACZ's custom data component. */
-    private static int writeAmmoRecipe(Path dir, String name, String box, String ammoId, int rounds)
-            throws IOException {
+    private static int writeAmmoRecipe(Path dir, String name, String box, String ammoId, int rounds,
+                                       java.util.Set<String> expected) throws IOException {
         JsonObject recipe = new JsonObject();
         recipe.addProperty("type", "minecraft:crafting_shapeless");
 
@@ -129,12 +134,13 @@ public final class GeneratedRecipes {
         out.add("components", components);
         recipe.add("result", out);
 
-        Files.writeString(dir.resolve(name + ".json"), GSON.toJson(recipe) + NL, StandardCharsets.UTF_8);
-        return 1;
+        expected.add(name + ".json");
+        return writeIfChanged(dir.resolve(name + ".json"), GSON.toJson(recipe) + NL);
     }
 
     private static int writeRecipe(Path dir, String name, String ingredient, int ingredientCount,
-                                   String result, int resultCount) throws IOException {
+                                   String result, int resultCount, java.util.Set<String> expected)
+            throws IOException {
         JsonObject recipe = new JsonObject();
         recipe.addProperty("type", "minecraft:crafting_shapeless");
 
@@ -151,8 +157,28 @@ public final class GeneratedRecipes {
         out.addProperty("count", resultCount);
         recipe.add("result", out);
 
-        Path file = dir.resolve(name + ".json");
-        Files.writeString(file, GSON.toJson(recipe) + NL, StandardCharsets.UTF_8);
+        expected.add(name + ".json");
+        return writeIfChanged(dir.resolve(name + ".json"), GSON.toJson(recipe) + NL);
+    }
+
+    /** Writes only when the bytes differ, so a restart does not churn every file. */
+    private static int writeIfChanged(Path file, String content) throws IOException {
+        if (Files.isRegularFile(file) && Files.readString(file, StandardCharsets.UTF_8).equals(content)) {
+            return 0;
+        }
+        Files.writeString(file, content, StandardCharsets.UTF_8);
         return 1;
+    }
+
+    /** Deletes generated recipes that no longer correspond to a registered ammo type. */
+    private static void prune(Path dir, java.util.Set<String> expected) throws IOException {
+        try (var stream = Files.list(dir)) {
+            for (Path file : stream.toList()) {
+                String name = file.getFileName().toString();
+                if (name.endsWith(".json") && !expected.contains(name)) {
+                    Files.deleteIfExists(file);
+                }
+            }
+        }
     }
 }

@@ -40,8 +40,4 @@ public final class ItemData {
         tag.remove(key);
         setTag(stack, tag);
     }
-
-    public static HolderLookup.Provider registries(ItemStack stack) {
-        return net.minecraft.core.RegistryAccess.EMPTY;
-    }
 }

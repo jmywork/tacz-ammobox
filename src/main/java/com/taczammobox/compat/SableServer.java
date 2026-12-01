@@ -47,8 +47,28 @@ public final class SableServer {
         return subLevel == null ? worldDirection : subLevel.logicalPose().transformNormalInverse(worldDirection);
     }
 
+    /** Sentries found inside sub-levels, refreshed every 20 ticks instead of every tick. */
+    private static final java.util.List<com.taczammobox.block.SentryBlockEntity> CACHED =
+            new java.util.ArrayList<>();
+    private static long nextRescan;
+
     /** Ticks the sentries of every sub-level; vanilla never ticks those chunks. */
     public static void tickAll(MinecraftServer server) {
+        long now = server.overworld().getGameTime();
+        if (now >= nextRescan) {
+            nextRescan = now + 20L;
+            rescan(server);
+        }
+        for (var sentry : CACHED) {
+            if (sentry.isRemoved() || sentry.getLevel() == null) {
+                continue;
+            }
+            sentry.serverTick();
+        }
+    }
+
+    private static void rescan(MinecraftServer server) {
+        CACHED.clear();
         for (ServerLevel level : server.getAllLevels()) {
             SubLevelContainer container = SubLevelContainer.getContainer(level);
             if (container == null) {
@@ -66,7 +86,7 @@ public final class SableServer {
                         }
                         for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
                             if (blockEntity instanceof com.taczammobox.block.SentryBlockEntity sentry) {
-                                sentry.serverTick();
+                                CACHED.add(sentry);
                             }
                         }
                     }
