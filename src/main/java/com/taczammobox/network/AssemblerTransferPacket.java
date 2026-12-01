@@ -46,9 +46,15 @@ public record AssemblerTransferPacket(BlockPos pos, ResourceLocation recipeId, b
 
     public static void handle(AssemblerTransferPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer serverPlayer) {
-                packet.handle(serverPlayer);
+            if (!(context.player() instanceof ServerPlayer serverPlayer)) {
+                return;
             }
+            com.taczammobox.util.FeatureGuard.run("packet.assembler", () -> {
+                if (PayloadCooldown.blocked("assembler", serverPlayer, 2)) {
+                    return;
+                }
+                packet.handle(serverPlayer);
+            });
         });
     }
 

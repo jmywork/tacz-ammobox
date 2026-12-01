@@ -34,9 +34,15 @@ public record FocusTargetPacket(int entityId) implements CustomPacketPayload {
 
     public static void handle(FocusTargetPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) {
-                packet.handle(player);
+            if (!(context.player() instanceof ServerPlayer player)) {
+                return;
             }
+            com.taczammobox.util.FeatureGuard.run("packet.focus", () -> {
+                if (PayloadCooldown.blocked("focus", player, 5)) {
+                    return;
+                }
+                packet.handle(player);
+            });
         });
     }
 

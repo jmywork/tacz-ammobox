@@ -34,11 +34,21 @@ public record FillPacket(int slot, int containerId)  implements CustomPacketPayl
         return TYPE;
     }
 
+    private static final int COOLDOWN_TICKS = 2;
+
     public static void handle(FillPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer serverPlayer) {
-                packet.handle(serverPlayer);
+            if (!(context.player() instanceof ServerPlayer serverPlayer)) {
+                return;
             }
+            // A malformed client packet must only disable the feature, never kill the
+            // server thread; TACZ API changes are exactly the kind of thing that throws.
+            com.taczammobox.util.FeatureGuard.run("packet.fill", () -> {
+                if (PayloadCooldown.blocked("fill", serverPlayer, COOLDOWN_TICKS)) {
+                    return;
+                }
+                packet.handle(serverPlayer);
+            });
         });
     }
 
@@ -89,6 +99,6 @@ public record FillPacket(int slot, int containerId)  implements CustomPacketPayl
             return;
         }
         sourceSlot.setChanged();
-        menu.broadcastChanges();
+        // handle() already pushes the full state after this returns.
     }
 }

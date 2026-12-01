@@ -18,4 +18,10 @@ public final class PlayerJoinHandler {
             ModNetwork.sendSettings(player);
         }
     }
+
+    /** Per-player cooldown state must not outlive the session. */
+    @SubscribeEvent
+    public static void onLeave(PlayerEvent.PlayerLoggedOutEvent event) {
+        com.taczammobox.network.PayloadCooldown.clear(event.getEntity().getUUID());
+    }
 }
