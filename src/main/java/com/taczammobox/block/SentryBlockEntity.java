@@ -437,15 +437,19 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         if (this.target == null) {
             return;
         }
-        double dx = this.target.getX() - (this.worldPosition.getX() + 0.5D);
-        double dz = this.target.getZ() - (this.worldPosition.getZ() + 0.5D);
         // Aim the head at the same point the trigger uses, so the barrel visually points
-        // where the bullets go. Falling back to the eyes if nothing is exposed.
+        // where the bullets go. The demand is computed in world space and then rotated
+        // into the block's own frame, which is what the gimbal angles describe.
+        var fromWorld = this.muzzleWorld();
         var steerAim = this.visibleAimPoint(this.target);
+        double aimX = steerAim != null ? steerAim.x : this.target.getX();
         double aimY = steerAim != null ? steerAim.y : this.target.getEyeY();
-        double dy = aimY - (this.worldPosition.getY() + GUN_MOUNT_HEIGHT);
-        float wantYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        float wantPitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+        double aimZ = steerAim != null ? steerAim.z : this.target.getZ();
+        var steerLocal = this.toLocalDirection(new net.minecraft.world.phys.Vec3(
+                aimX - fromWorld.x, aimY - fromWorld.y, aimZ - fromWorld.z));
+        float wantYaw = (float) Math.toDegrees(Math.atan2(-steerLocal.x, steerLocal.z));
+        float wantPitch = (float) -Math.toDegrees(Math.atan2(steerLocal.y,
+                Math.hypot(steerLocal.x, steerLocal.z)));
         // A target that is only visible at its feet can need more depression than the
         // mount allows; clamp the demand so the turret still fires at its limit.
         float pitchLimitNow = com.taczammobox.config.SentryConfig.pitchLimitDegrees;
@@ -504,14 +508,16 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             return null;
         }
         // Shared per-cell scan: turrets standing together reuse one entity query.
+        // Search around where the turret actually is: inside a Sable sub-level the block
+        // entity sits at a far-away plot position with no entities anywhere near it.
+        var scanCentre = this.muzzleWorld();
         var candidates = new java.util.ArrayList<>(com.taczammobox.util.SentryScanner.nearby(serverLevel,
-                this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.5D,
-                this.worldPosition.getZ() + 0.5D, com.taczammobox.config.SentryConfig.scanRadius));
+                scanCentre.x, scanCentre.y, scanCentre.z, com.taczammobox.config.SentryConfig.scanRadius));
         candidates.removeIf(e -> !variant().canAttack(e, owner)
                 || e instanceof com.taczammobox.entity.SentryAnchorEntity
                 || (variant() == com.taczammobox.entity.SentryVariant.NEUTRAL && isWhitelisted(e)));
         candidates.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(
-                this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + GUN_MOUNT_HEIGHT, this.worldPosition.getZ() + 0.5D)));
+                scanCentre.x, scanCentre.y, scanCentre.z)));
         // First pass: take the nearest target that no other turret has claimed.
         int checked = 0;
         for (var e : candidates) {
@@ -561,8 +567,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         if (this.level == null) {
             return null;
         }
-        var from = new net.minecraft.world.phys.Vec3(this.worldPosition.getX() + 0.5D,
-                this.worldPosition.getY() + GUN_MOUNT_HEIGHT, this.worldPosition.getZ() + 0.5D);
+        var from = this.muzzleWorld();
         var box = target.getBoundingBox();
         // Sample top-down like the sentry_neutral arm does: head, chest, legs, feet. The
         // first visible point becomes the aim point, so a mob showing only its feet
@@ -673,9 +678,11 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         if (now < this.nextBeepTick || this.target == null) {
             return;
         }
-        double dx = this.target.getX() - (this.worldPosition.getX() + 0.5D);
-        double dz = this.target.getZ() - (this.worldPosition.getZ() + 0.5D);
-        float bearing = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        var muzzle = this.muzzleWorld();
+        var beepLocal = this.toLocalDirection(new net.minecraft.world.phys.Vec3(
+                this.target.getX() - muzzle.x, this.target.getEyeY() - muzzle.y,
+                this.target.getZ() - muzzle.z));
+        float bearing = (float) Math.toDegrees(Math.atan2(-beepLocal.x, beepLocal.z));
         float swing = Math.abs(net.minecraft.util.Mth.wrapDegrees(bearing - this.gimbal));
         boolean bigSwing = swing > com.taczammobox.config.SentryConfig.transferSwingDegrees;
         // Acquiring a target plays the lock beep; switching between targets always plays
@@ -694,9 +701,10 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         if (this.level == null) {
             return;
         }
-        this.level.playSound(null,
-                this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 1.5D,
-                this.worldPosition.getZ() + 0.5D,
+        // Play at the world position: a turret in a Sable sub-level lives at a plot
+        // position far away, where nobody would hear it.
+        var at = this.muzzleWorld();
+        this.level.playSound(null, at.x, at.y, at.z,
                 event, net.minecraft.sounds.SoundSource.BLOCKS, com.taczammobox.config.SentryConfig.soundVolume, pitch);
     }
 
@@ -718,6 +726,25 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
     private net.minecraft.world.phys.Vec3 muzzlePos() {
         return new net.minecraft.world.phys.Vec3(this.worldPosition.getX() + 0.5D,
                 this.worldPosition.getY() + GUN_MOUNT_HEIGHT, this.worldPosition.getZ() + 0.5D);
+    }
+
+    /** Muzzle point in world space (plot position transformed for Sable sub-levels). */
+    private net.minecraft.world.phys.Vec3 muzzleWorld() {
+        return this.toWorld(this.muzzlePos());
+    }
+
+    /** Plot-space point to world space; identity when the sentry is in the real world. */
+    private net.minecraft.world.phys.Vec3 toWorld(net.minecraft.world.phys.Vec3 local) {
+        return com.taczammobox.compat.SableCompat.present()
+                ? com.taczammobox.compat.SableServer.worldPos(this, local)
+                : local;
+    }
+
+    /** World-space direction to the plot-space frame the gimbal angles live in. */
+    private net.minecraft.world.phys.Vec3 toLocalDirection(net.minecraft.world.phys.Vec3 worldDirection) {
+        return com.taczammobox.compat.SableCompat.present()
+                ? com.taczammobox.compat.SableServer.toLocalDirection(this, worldDirection)
+                : worldDirection;
     }
 
     @javax.annotation.Nullable
@@ -748,7 +775,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         }
 
         // 1. aim at the exposed point, or hold the current heading when idle
-        var from = this.muzzlePos();
+        var from = this.muzzleWorld();
         var aim = target == null ? null : this.visibleAimPoint(target);
         float wantYaw;
         float wantPitch;
@@ -818,8 +845,15 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
 
         // The barrel has to be on target before the trigger is pulled, otherwise shots
         // leave while the head is still swinging and it looks like firing at nothing.
-        float yawErr = Math.abs(net.minecraft.util.Mth.wrapDegrees(wantYaw - this.gimbal));
-        float pitchErr = Math.abs(wantPitch - this.pitch);
+        // The trigger angles are world-space; the turret angles are local, so compare
+        // against the local equivalent of the same direction.
+        var fireLocalDir = this.toLocalDirection(new net.minecraft.world.phys.Vec3(
+                aim.x - from.x, aim.y - from.y, aim.z - from.z));
+        float localYaw = (float) Math.toDegrees(Math.atan2(-fireLocalDir.x, fireLocalDir.z));
+        float localPitch = (float) -Math.toDegrees(Math.atan2(fireLocalDir.y,
+                Math.hypot(fireLocalDir.x, fireLocalDir.z)));
+        float yawErr = Math.abs(net.minecraft.util.Mth.wrapDegrees(localYaw - this.gimbal));
+        float pitchErr = Math.abs(localPitch - this.pitch);
         if (yawErr > 2.0F || pitchErr > 2.0F) {
             operator.aim(true);
             return;
@@ -894,8 +928,11 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             // Out of FE: hold fire. Targeting is untouched so it resumes once refilled.
             return;
         }
-        var result = operator.shoot(() -> this.pitch,
-                () -> net.minecraft.util.Mth.wrapDegrees(this.gimbal));
+        // TACZ fires along these angles in world space, so they must not be the local
+        // gimbal values when the sentry sits inside a rotated sub-level.
+        float firePitch = wantPitch;
+        float fireYaw = net.minecraft.util.Mth.wrapDegrees(wantYaw);
+        var result = operator.shoot(() -> firePitch, () -> fireYaw);
             if (result == com.tacz.guns.api.entity.ShootResult.NEED_BOLT
                     || result == com.tacz.guns.api.entity.ShootResult.IS_BOLTING) {
                 // A bolt gun answers NEED_BOLT while its chamber is empty; cycling the
