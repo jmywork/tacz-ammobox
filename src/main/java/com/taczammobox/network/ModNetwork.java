@@ -54,6 +54,12 @@ public final class ModNetwork {
                 .consumerMainThread(SettingsPacket::handle)
                 .add();
 
+        CHANNEL.messageBuilder(SentryAnglesPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SentryAnglesPacket::encode)
+                .decoder(SentryAnglesPacket::decode)
+                .consumerMainThread(SentryAnglesPacket::handle)
+                .add();
+
         CHANNEL.messageBuilder(ConfigReplyPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ConfigReplyPacket::encode)
                 .decoder(ConfigReplyPacket::decode)
