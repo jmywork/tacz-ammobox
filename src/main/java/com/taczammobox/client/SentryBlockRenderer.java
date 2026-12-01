@@ -99,9 +99,10 @@ public class SentryBlockRenderer implements BlockEntityRenderer<SentryBlockEntit
 
         // Mounted gun: same transforms as the model, then out to the gun cradle.
         ItemStack gun = turret.getStackInSlot(0);
+        // Same reason as the body check above: use the rendered position, not the
+        // far-away plot position a sub-level block entity reports.
         boolean drawGun = !gun.isEmpty() && SentryRenderConfig.isGunVisible(
-                turret.getBlockPos().getX() + 0.5D, turret.getBlockPos().getY() + 0.5D,
-                turret.getBlockPos().getZ() + 0.5D);
+                visibleAt.x, visibleAt.y, visibleAt.z);
         if (drawGun) {
             pose.pushPose();
             // qzj pivot sits at about y=21.5 px, z=2 px in model space (Y is flipped here).
