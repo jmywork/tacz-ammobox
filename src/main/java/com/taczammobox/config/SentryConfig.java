@@ -29,7 +29,6 @@ public final class SentryConfig {
     // ---- motion ----
     public static float turnSpeedDegrees = 12.0F;
     public static float pitchLimitDegrees = 60.0F;
-    public static int lockDelayTicks = 2;
 
     // ---- audio ----
     public static float soundVolume = 1.6F;
@@ -70,8 +69,7 @@ public final class SentryConfig {
             scanTicksIdle = readSectionInt(json, "targeting", "scanTicksIdle", scanTicksIdle, 2, 200);
             turnSpeedDegrees = (float) readSectionDouble(json, "motion", "turnSpeedDegrees", turnSpeedDegrees, 1.0D, 90.0D);
             pitchLimitDegrees = (float) readSectionDouble(json, "motion", "pitchLimitDegrees", pitchLimitDegrees, 5.0D, 90.0D);
-            lockDelayTicks = readSectionInt(json, "motion", "lockDelayTicks", lockDelayTicks, 0, 100);
-            soundVolume = (float) readSectionDouble(json, "audio", "soundVolume", soundVolume, 0.0D, 4.0D);
+                soundVolume = (float) readSectionDouble(json, "audio", "soundVolume", soundVolume, 0.0D, 4.0D);
             transferSwingDegrees = (float) readSectionDouble(json, "audio", "transferSwingDegrees", transferSwingDegrees, 0.0D, 180.0D);
             transferCooldownTicks = readSectionInt(json, "audio", "transferCooldownTicks", transferCooldownTicks, 0, 200);
             transferQuietTicks = readSectionInt(json, "audio", "transferQuietTicks", transferQuietTicks, 0, 400);
@@ -144,7 +142,6 @@ public final class SentryConfig {
         motion.addProperty("_comment", "How the head moves and when it is allowed to shoot.");
         motion.addProperty("turnSpeedDegrees", turnSpeedDegrees);
         motion.addProperty("pitchLimitDegrees", pitchLimitDegrees);
-        motion.addProperty("lockDelayTicks", lockDelayTicks);
         root.add("motion", motion);
 
         JsonObject audio = new JsonObject();

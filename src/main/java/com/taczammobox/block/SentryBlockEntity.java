@@ -96,10 +96,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         return this.items.getStackInSlot(0);
     }
 
-    public float homeYaw() {
-        return this.homeYaw;
-    }
-
     public void setHomeYaw(float yaw) {
         this.homeYaw = yaw;
         setChanged();
@@ -191,7 +187,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
     private long nextFireTick;
     private net.minecraftforge.common.util.FakePlayer ownShooter;
 
-    private boolean syncGun = true;
 
     @Override
     public void setStackInSlot(int slot, ItemStack stack) {
@@ -203,8 +198,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             // The renderer only learns the mounted gun through the update tag, so push it
             // right away. Waiting for a rotation update meant other players never saw the
             // gun at all - only the player who opened the GUI got it from container sync.
-            this.syncGun = true;
-            if (this.level != null && !this.level.isClientSide) {
+                if (this.level != null && !this.level.isClientSide) {
                 this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(),
                         this.getBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
             }
@@ -303,7 +297,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         this.pitch = tag.getFloat("Pitch");
         this.renderGimbal = this.gimbal;
         this.renderPitch = this.pitch;
-        this.syncGun = true;
         this.cache.clear();
         this.feBuffer.loadFe(tag, "Fe");
         CompoundTag cached = tag.getCompound("Cache");
@@ -357,18 +350,15 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
     private long lastDirtyTick;
     /** Sound feedback (UN style): beep on lock, double high beep on unlock. */
     private int lastTargetId;
-    private long lastBeepTick;
     /** Aim point computed this tick, reused by steering and by the trigger. */
     private net.minecraft.world.entity.LivingEntity aimCacheTarget;
     private net.minecraft.world.phys.Vec3 aimCacheValue;
     private long aimCacheTick = Long.MIN_VALUE;
     private boolean aimCacheValid;
-    private long lockTick;
     /** Earliest tick the next lock/transfer beep may play. */
     private long nextBeepTick;
     /** Tick the current target was lost; 0 when locked or idle. */
     private long retargetSince;
-    private static final int LOCK_DELAY = 8;
     private net.minecraft.resources.ResourceLocation cachedGunId;
     @javax.annotation.Nullable
     private net.minecraft.world.entity.LivingEntity target;
@@ -432,8 +422,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
                 boolean switching = retarget || this.lastTargetId != 0;
                 this.beepForTarget(now, switching);
                 this.retargetSince = 0L;
-                this.lockTick = now;
-            } else {
+                    } else {
                 // do not beep yet: wait out the grace window first
                 this.retargetSince = now;
             }
@@ -714,7 +703,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         this.playSound(switching
                 ? com.taczammobox.registry.ModSounds.SENTRY_TRANSFER.get()
                 : com.taczammobox.registry.ModSounds.SENTRY_LOCK.get(), 1.0F);
-        this.lastBeepTick = now;
         long gap = bigSwing
                 ? com.taczammobox.config.SentryConfig.transferCooldownTicks
                 : com.taczammobox.config.SentryConfig.transferQuietTicks;
@@ -729,15 +717,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
                 this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 1.5D,
                 this.worldPosition.getZ() + 0.5D,
                 event, net.minecraft.sounds.SoundSource.BLOCKS, com.taczammobox.config.SentryConfig.soundVolume, pitch);
-    }
-
-    public boolean hasAmmoInSlots() {
-        for (int slot = 1; slot <= AMMO_SLOTS; slot++) {
-            if (!this.items.getStackInSlot(slot).isEmpty()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     // ------------------------------------------------------------------ firing
@@ -1104,23 +1083,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
 
     /** Developer diagnostics: compiled away when {@link com.taczammobox.util.Debug#ON} is false. */
     /** Pushes the current gun to nearby clients (used after any gun slot write). */
-    private void syncGunNow() {
-        if (this.level == null || this.level.isClientSide) {
-            return;
-        }
-        this.syncGun = true;
-        this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(),
-                this.getBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
-    }
-
-    /**
-     * Marks the gun for the next {@link #getUpdateTag()} so a player who only starts
-     * tracking this chunk later still receives it; see {@code SentryChunkSync}.
-     */
-    public void markGunDirty() {
-        this.syncGun = true;
-    }
-
     private void debug(String message, Object... args) {
         if (com.taczammobox.util.Debug.ON) {
             com.taczammobox.TaczAmmoBoxMod.LOGGER.info(message, args);
