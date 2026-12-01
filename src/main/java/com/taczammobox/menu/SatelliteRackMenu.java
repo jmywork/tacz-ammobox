@@ -30,7 +30,8 @@ public class SatelliteRackMenu extends AbstractContainerMenu {
             this.rack = ItemStack.EMPTY;
         }
 
-        Container container = new RackContainer(this.rack);
+        Container container = new RackContainer(this.rack,
+                playerInventory.player.level().registryAccess());
         for (int i = 0; i < SatelliteRackItem.SLOTS; i++) {
             int col = i % 5;
             int row = i / 5;
@@ -100,9 +101,11 @@ public class SatelliteRackMenu extends AbstractContainerMenu {
     private static final class RackContainer implements Container {
         private static final String TAG_GUNS = "Guns";
         private final ItemStack rack;
+        private final net.minecraft.core.HolderLookup.Provider registries;
 
-        private RackContainer(ItemStack rack) {
+        private RackContainer(ItemStack rack, net.minecraft.core.HolderLookup.Provider registries) {
             this.rack = rack;
+            this.registries = registries;
         }
 
         @Override
@@ -122,7 +125,7 @@ public class SatelliteRackMenu extends AbstractContainerMenu {
 
         @Override
         public ItemStack getItem(int slot) {
-            return SatelliteRackItem.gun(this.rack, slot);
+            return SatelliteRackItem.gun(this.rack, slot, this.registries);
         }
 
         @Override
@@ -143,7 +146,7 @@ public class SatelliteRackMenu extends AbstractContainerMenu {
 
         @Override
         public void setItem(int slot, ItemStack stack) {
-            SatelliteRackItem.setGun(this.rack, slot, stack);
+            SatelliteRackItem.setGun(this.rack, slot, stack, this.registries);
             setChanged();
         }
 

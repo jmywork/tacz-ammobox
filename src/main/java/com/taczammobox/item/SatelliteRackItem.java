@@ -85,7 +85,7 @@ public class SatelliteRackItem extends Item {
         return tag.getCompound(TAG_AMMO).getAllKeys().size();
     }
 
-    public static List<ItemStack> guns(ItemStack rack) {
+    public static List<ItemStack> guns(ItemStack rack, net.minecraft.core.HolderLookup.Provider registries) {
         List<ItemStack> out = new ArrayList<>(SLOTS);
         for (int i = 0; i < SLOTS; i++) {
             out.add(ItemStack.EMPTY);
@@ -96,28 +96,29 @@ public class SatelliteRackItem extends Item {
         }
         ListTag list = tag.getList(TAG_GUNS, Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(SLOTS, list.size()); i++) {
-            out.set(i, ItemStack.parseOptional(net.minecraft.core.RegistryAccess.EMPTY, list.getCompound(i)));
+            out.set(i, ItemStack.parseOptional(registries, list.getCompound(i)));
         }
         return out;
     }
 
-    public static ItemStack gun(ItemStack rack, int slot) {
+    public static ItemStack gun(ItemStack rack, int slot, net.minecraft.core.HolderLookup.Provider registries) {
         if (slot < 0 || slot >= SLOTS) {
             return ItemStack.EMPTY;
         }
-        return guns(rack).get(slot);
+        return guns(rack, registries).get(slot);
     }
 
-    public static void setGun(ItemStack rack, int slot, ItemStack gun) {
+    public static void setGun(ItemStack rack, int slot, ItemStack gun,
+                              net.minecraft.core.HolderLookup.Provider registries) {
         if (slot < 0 || slot >= SLOTS) {
             return;
         }
-        List<ItemStack> guns = guns(rack);
+        List<ItemStack> guns = guns(rack, registries);
         guns.set(slot, gun.isEmpty() ? ItemStack.EMPTY : gun.copy());
         ListTag list = new ListTag();
         for (ItemStack stack : guns) {
             if (!stack.isEmpty()) {
-                list.add(stack.save(net.minecraft.core.RegistryAccess.EMPTY, new CompoundTag()));
+                list.add(stack.save(registries, new CompoundTag()));
             }
         }
         CompoundTag tag = com.taczammobox.util.ItemData.tagOf(rack);
@@ -135,9 +136,9 @@ public class SatelliteRackItem extends Item {
         return tag == null ? 0 : tag.getInt(TAG_GUNS_VERSION);
     }
 
-    public static int loadedCount(ItemStack rack) {
+    public static int loadedCount(ItemStack rack, net.minecraft.core.HolderLookup.Provider registries) {
         int count = 0;
-        for (ItemStack stack : guns(rack)) {
+        for (ItemStack stack : guns(rack, registries)) {
             if (!stack.isEmpty()) {
                 count++;
             }
@@ -146,9 +147,10 @@ public class SatelliteRackItem extends Item {
     }
 
     /** Guns in slot order, empty slots removed. */
-    public static List<ItemStack> loadedGuns(ItemStack rack) {
+    public static List<ItemStack> loadedGuns(ItemStack rack,
+                                             net.minecraft.core.HolderLookup.Provider registries) {
         List<ItemStack> out = new ArrayList<>();
-        for (ItemStack stack : guns(rack)) {
+        for (ItemStack stack : guns(rack, registries)) {
             if (!stack.isEmpty()) {
                 out.add(stack);
             }
@@ -203,7 +205,7 @@ public class SatelliteRackItem extends Item {
                         ? "item.taczammobox.satellite_rack_upkeep.desc"
                         : "item.taczammobox.satellite_rack.desc")
                 .withStyle(ChatFormatting.GRAY));
-        int loaded = loadedCount(stack);
+        int loaded = loadedCount(stack, context.registries());
         if (loaded > 0) {
             tooltip.add(Component.translatable("item.taczammobox.satellite_rack.loaded", loaded, SLOTS)
                     .withStyle(ChatFormatting.AQUA));

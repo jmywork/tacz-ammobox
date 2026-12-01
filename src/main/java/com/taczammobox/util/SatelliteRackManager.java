@@ -176,7 +176,7 @@ public final class SatelliteRackManager {
         boolean gunsChanged;
         Integer cachedVersion = GUN_CACHE_VERSION.get(playerId);
         if (GUN_CACHE_RACK.get(playerId) != rack || cachedVersion == null || cachedVersion != gunsVersion) {
-            guns = SatelliteRackItem.loadedGuns(rack);
+            guns = SatelliteRackItem.loadedGuns(rack, player.level().registryAccess());
             GUN_CACHE.put(playerId, guns);
             GUN_CACHE_VERSION.put(playerId, gunsVersion);
             GUN_CACHE_RACK.put(playerId, rack);
