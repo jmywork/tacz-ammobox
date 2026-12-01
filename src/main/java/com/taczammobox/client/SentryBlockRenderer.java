@@ -43,8 +43,12 @@ public class SentryBlockRenderer implements BlockEntityRenderer<SentryBlockEntit
     @Override
     public void render(SentryBlockEntity turret, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int packedLight, int packedOverlay) {
-        if (!SentryRenderConfig.isVisible(turret.getBlockPos().getX() + 0.5D,
-                turret.getBlockPos().getY() + 0.5D, turret.getBlockPos().getZ() + 0.5D)) {
+        // A sentry inside a Sable sub-level sits at a far-away plot position; cull by
+        // where it is actually rendered instead of that raw position.
+        net.minecraft.world.phys.Vec3 visibleAt = com.taczammobox.compat.SableCompat.present()
+                ? com.taczammobox.compat.SableClient.displayPos(turret, partialTick)
+                : net.minecraft.world.phys.Vec3.atCenterOf(turret.getBlockPos());
+        if (!SentryRenderConfig.isVisible(visibleAt.x, visibleAt.y, visibleAt.z)) {
             return;
         }
         pose.pushPose();

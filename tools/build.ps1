@@ -69,6 +69,11 @@ Get-ChildItem $libsDir -Recurse -Filter '*.jar' -ErrorAction SilentlyContinue |
         $_.FullName -notmatch 'neoforge\\21\.1\.268'
     } |
     ForEach-Object { if (-not $jars.Contains($_.FullName)) { $jars.Add($_.FullName) | Out-Null } }
+# compile-only libraries (jars nested inside other mods, e.g. Sable's companion)
+$extraLibs = Join-Path $PSScriptRoot 'libs'
+Get-ChildItem $extraLibs -Filter '*.jar' -ErrorAction SilentlyContinue |
+    ForEach-Object { if (-not $jars.Contains($_.FullName)) { $jars.Add($_.FullName) | Out-Null } }
+
 foreach ($dir in $modsDirs) {
     Get-ChildItem $dir -Filter '*.jar' -ErrorAction SilentlyContinue |
         ForEach-Object { if (-not $jars.Contains($_.FullName)) { $jars.Add($_.FullName) | Out-Null } }

@@ -369,9 +369,11 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         }
         long now = this.level.getGameTime();
         // Nobody nearby means nobody can see it fire: keep idle turrets off the CPU.
-        boolean playerNearby = this.level.getNearestPlayer(
-                this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D,
-                48.0D, false) != null;
+        net.minecraft.world.phys.Vec3 centre = com.taczammobox.compat.SableCompat.present()
+                ? com.taczammobox.compat.SableServer.worldCenter(this)
+                : new net.minecraft.world.phys.Vec3(this.worldPosition.getX() + 0.5D,
+                        this.worldPosition.getY() + 0.5D, this.worldPosition.getZ() + 0.5D);
+        boolean playerNearby = this.level.getNearestPlayer(centre.x, centre.y, centre.z, 48.0D, false) != null;
         if (!playerNearby && this.target == null) {
             return;
         }
