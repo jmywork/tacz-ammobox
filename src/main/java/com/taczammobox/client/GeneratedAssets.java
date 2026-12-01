@@ -255,10 +255,10 @@ public final class GeneratedAssets {
             text = type.itemName().toUpperCase();
         }
         int fontSize = 8;
-        java.awt.Font font = new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, fontSize);
+        java.awt.Font font = font(fontSize);
         while (fontSize > 4 && graphics.getFontMetrics(font).stringWidth(text) > size - 6) {
             fontSize--;
-            font = new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, fontSize);
+            font = font(fontSize);
         }
         graphics.setFont(font);
         int width = graphics.getFontMetrics(font).stringWidth(text);
@@ -285,14 +285,57 @@ public final class GeneratedAssets {
         return true;
     }
 
-    private static byte[] composite(String basePath, byte[] iconBytes) throws IOException {
+    /** Decoded base textures, kept between calls: the same two PNGs are reused per ammo type. */
+    private static final java.util.Map<String, BufferedImage> BASE_CACHE = new java.util.HashMap<>();
+    /** Fonts are immutable; reuse them instead of building one per label. */
+    private static final java.util.Map<Integer, java.awt.Font> FONT_CACHE = new java.util.HashMap<>();
+
+    private static java.awt.Font font(int size) {
+        return FONT_CACHE.computeIfAbsent(size,
+                s -> new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, s));
+    }
+
+    private static BufferedImage baseImage(String basePath) throws IOException {
+        BufferedImage cached = BASE_CACHE.get(basePath);
+        if (cached != null) {
+            return cached;
+        }
         try (InputStream baseStream = GeneratedAssets.class.getResourceAsStream(basePath)) {
             if (baseStream == null) {
                 return null;
             }
-            BufferedImage base = ImageIO.read(baseStream);
+            BufferedImage loaded = ImageIO.read(baseStream);
+            if (loaded == null) {
+                return null;
+            }
+            BufferedImage copy = new BufferedImage(loaded.getWidth(), loaded.getHeight(),
+                    BufferedImage.TYPE_INT_ARGB);
+            java.awt.Graphics2D graphics = copy.createGraphics();
+            graphics.drawImage(loaded, 0, 0, null);
+            graphics.dispose();
+            BASE_CACHE.put(basePath, copy);
+            return copy;
+        }
+    }
+
+    private static BufferedImage copyOf(BufferedImage source) {
+        BufferedImage copy = new BufferedImage(source.getWidth(), source.getHeight(),
+                BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D graphics = copy.createGraphics();
+        graphics.drawImage(source, 0, 0, null);
+        graphics.dispose();
+        return copy;
+    }
+
+    private static byte[] composite(String basePath, byte[] iconBytes) throws IOException {
+        {
+            BufferedImage cachedBase = baseImage(basePath);
+            if (cachedBase == null) {
+                return null;
+            }
+            BufferedImage base = copyOf(cachedBase);
             BufferedImage icon = ImageIO.read(new ByteArrayInputStream(iconBytes));
-            if (base == null || icon == null) {
+            if (icon == null) {
                 return null;
             }
             Graphics2D graphics = base.createGraphics();
