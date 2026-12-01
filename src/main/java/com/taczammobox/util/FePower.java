@@ -6,10 +6,10 @@ import com.taczammobox.config.FeatureFlags;
 /**
  * Shared FE accounting for the machines and sentries.
  *
- * <p>While {@code features.json → energy} is false every gate returns true and the blocks
+ * <p>While {@code [features] energy} is false every gate returns true and the blocks
  * never touch their buffer, so an untouched install behaves exactly like 0.6.0-hotfix.
  * Machines pay per tick of actual processing, sentries pay per shot; both amounts come
- * from {@code energy.json}.</p>
+ * from {@code taczammobox-common.toml}.</p>
  */
 public final class FePower {
 

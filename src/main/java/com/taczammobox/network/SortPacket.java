@@ -12,9 +12,6 @@ import com.taczammobox.util.AmmoBoxHelper;
 import com.taczammobox.TaczAmmoBoxMod;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 /** Client asks the server to move loose ammo from its inventory/Curios/open container into boxes. */
 public record SortPacket()  implements CustomPacketPayload {

@@ -11,8 +11,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Network entry point.
  *
  * <p>NeoForge 1.21 replaced {@code SimpleChannel} with {@code CustomPacketPayload} records
- * registered through {@link RegisterPayloadHandlersEvent}. Only the settings sync is ported
- * so far; the fill/sort/focus packets come back with the features that send them.</p>
+ * registered through {@link RegisterPayloadHandlersEvent}. All gameplay payloads are
+ * registered here: settings, fill, sort, focus, assembler transfer and sentry angles.</p>
  */
 public final class ModNetwork {
     /**

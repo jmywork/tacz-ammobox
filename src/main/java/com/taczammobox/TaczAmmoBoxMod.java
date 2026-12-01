@@ -1,7 +1,6 @@
 package com.taczammobox;
 
 import com.mojang.logging.LogUtils;
-import com.taczammobox.registry.ModAttributes;
 import com.taczammobox.registry.ModBlockEntities;
 import com.taczammobox.registry.ModBlocks;
 import com.taczammobox.registry.ModCreativeTabs;

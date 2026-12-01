@@ -27,8 +27,6 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import com.taczammobox.menu.AmmoPackerMenu;
 
-import java.util.EnumMap;
-import java.util.Map;
 import javax.annotation.Nullable;
 
 public class AmmoPackerBlockEntity extends BlockEntity implements MenuProvider,
@@ -172,10 +170,6 @@ public class AmmoPackerBlockEntity extends BlockEntity implements MenuProvider,
 
     public ItemStackHandler getInventory() {
         return inventory;
-    }
-
-    public SideMode sideMode(Direction direction) {
-        return sides[direction.ordinal()];
     }
 
     public void cycleSide(int index) {
@@ -495,51 +489,4 @@ public class AmmoPackerBlockEntity extends BlockEntity implements MenuProvider,
 
     
     
-    private class SideHandler implements IItemHandler {
-        private final Direction direction;
-
-        private SideHandler(Direction direction) {
-            this.direction = direction;
-        }
-
-        private SideMode mode() {
-            return sides[direction.ordinal()];
-        }
-
-        @Override
-        public int getSlots() {
-            return inventory.getSlots();
-        }
-
-        @Override
-        public ItemStack getStackInSlot(int slot) {
-            return inventory.getStackInSlot(slot);
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (slot != SLOT_INPUT || mode() != SideMode.INPUT) {
-                return stack;
-            }
-            return inventory.insertItem(slot, stack, simulate);
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            if (slot != SLOT_OUTPUT || mode() != SideMode.OUTPUT) {
-                return ItemStack.EMPTY;
-            }
-            return inventory.extractItem(slot, amount, simulate);
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return inventory.getSlotLimit(slot);
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == SLOT_INPUT && mode() == SideMode.INPUT && inventory.isItemValid(slot, stack);
-        }
-    }
 }

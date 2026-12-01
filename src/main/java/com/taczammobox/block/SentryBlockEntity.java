@@ -4,7 +4,6 @@ import com.tacz.guns.api.item.IGun;
 import com.taczammobox.entity.SentryVariant;
 import com.taczammobox.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;

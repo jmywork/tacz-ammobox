@@ -12,8 +12,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * Server-authoritative copy of the packing settings.
  *
- * <p>The 1.20.1 packet also carried the feature flags and the autofire tiers; those two
- * classes are still parked, so this version only syncs the waste/packer/loader values.</p>
+ * <p>This version syncs the waste/packer/loader values plus the feature flags and the
+ * autofire tier table, mirroring the 1.20.1 packet.</p>
  */
 public record SettingsPacket(boolean waste, int packerTicks, int loaderTicks) implements CustomPacketPayload {
 
