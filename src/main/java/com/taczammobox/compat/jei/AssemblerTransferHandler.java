@@ -54,6 +54,8 @@ public final class AssemblerTransferHandler
                 context.isMaxTransfer(), doTransfer);
     }
 
+    // JEI up to 15.74 still declares the pre-15.57 signature abstract, so this override
+    // has to stay even though newer callers use the context-based one above.
     @Override
     @SuppressWarnings("removal")
     public IRecipeTransferError transferRecipe(AmmoAssemblerMenu container, AssemblerCategory.Recipe recipe,

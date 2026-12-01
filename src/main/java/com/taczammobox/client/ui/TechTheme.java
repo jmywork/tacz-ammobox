@@ -16,7 +16,6 @@ public final class TechTheme {
     public static final int MUTED = 0xFF7688A0;
     public static final int SLOT = 0xFF121820;
     public static final int SLOT_BORDER = 0xFF2A3A4E;
-    public static final int OK = 0xFF7BE3B0;
     public static final int WARN = 0xFFFF6B5B;
 
     private TechTheme() {
@@ -36,31 +35,9 @@ public final class TechTheme {
         graphics.fill(x, y + h - 1, x + w, y + h, BORDER);
     }
 
-    public static void subPanel(GuiGraphics graphics, int x, int y, int w, int h) {
-        graphics.fill(x, y, x + w, y + h, PANEL2);
-        graphics.fill(x, y, x + w, y + 1, BORDER);
-    }
-
     public static void slot(GuiGraphics graphics, int x, int y) {
         graphics.fill(x, y, x + 18, y + 18, SLOT_BORDER);
         graphics.fill(x + 1, y + 1, x + 17, y + 17, SLOT);
     }
 
-    public static void bar(GuiGraphics graphics, int x, int y, int w, int h, float progress) {
-        graphics.fill(x, y, x + w, y + h, SLOT);
-        graphics.fill(x, y, x + w, y + 1, SLOT_BORDER);
-        int filled = Math.max(0, Math.min(w, (int) (w * progress)));
-        if (filled > 0) {
-            graphics.fill(x, y, x + filled, y + h, ACCENT);
-        }
-    }
-
-    public static void header(GuiGraphics graphics, Font font, int x, int y, int w, Component title) {
-        graphics.drawString(font, title, x, y, TEXT, false);
-        graphics.fill(x, y + 11, x + w, y + 12, ACCENT);
-    }
-
-    public static void divider(GuiGraphics graphics, int x, int top, int bottom) {
-        graphics.fill(x, top, x + 1, bottom, BORDER);
-    }
 }

@@ -164,7 +164,9 @@ public final class AmmoChainHelper {
         if (cap > 0 && AmmoBeltItem.storedRounds(chain) >= cap) {
             return 0;
         }
-        for (IItemHandler handler : handlers(player)) {
+        // One inventory/curios capability scan, reused by the three priority passes.
+        var allHandlers = handlers(player);
+        for (IItemHandler handler : allHandlers) {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 ItemStack stack = handler.getStackInSlot(slot);
                 if (stack.isEmpty() || !(stack.getItem() instanceof PackagedAmmo pkg)) {
@@ -179,7 +181,7 @@ public final class AmmoChainHelper {
                 }
             }
         }
-        for (IItemHandler handler : handlers(player)) {
+        for (IItemHandler handler : allHandlers) {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 ItemStack stack = handler.getStackInSlot(slot);
                 if (!(stack.getItem() instanceof IAmmoBox box)) {
@@ -198,7 +200,7 @@ public final class AmmoChainHelper {
                 }
             }
         }
-        for (IItemHandler handler : handlers(player)) {
+        for (IItemHandler handler : allHandlers) {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 ItemStack stack = handler.getStackInSlot(slot);
                 if (!(stack.getItem() instanceof IAmmo ammo) || !ammoId.equals(ammo.getAmmoId(stack))) {

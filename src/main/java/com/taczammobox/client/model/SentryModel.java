@@ -18,33 +18,13 @@ public class SentryModel extends EntityModel<net.minecraft.world.entity.Entity> 
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(new ResourceLocation(TaczAmmoBoxMod.MOD_ID, "neutral"), "main");
 	private final ModelPart leg;
-	private final ModelPart leg_0_yaw;
-	private final ModelPart leg_0_lean;
-	private final ModelPart leg_1_yaw;
-	private final ModelPart leg_1_lean;
-	private final ModelPart leg_2_yaw;
-	private final ModelPart leg_2_lean;
 	private final ModelPart xzyt;
-	private final ModelPart shell;
 	private final ModelPart qzj;
-	private final ModelPart hub_plate_0;
-	private final ModelPart hub_plate_1;
-	private final ModelPart hub_plate_2;
 
 	public SentryModel(ModelPart root) {
 		this.leg = root.getChild("leg");
-		this.leg_0_yaw = this.leg.getChild("leg_0_yaw");
-		this.leg_0_lean = this.leg_0_yaw.getChild("leg_0_lean");
-		this.leg_1_yaw = this.leg.getChild("leg_1_yaw");
-		this.leg_1_lean = this.leg_1_yaw.getChild("leg_1_lean");
-		this.leg_2_yaw = this.leg.getChild("leg_2_yaw");
-		this.leg_2_lean = this.leg_2_yaw.getChild("leg_2_lean");
 		this.xzyt = root.getChild("xzyt");
-		this.shell = this.xzyt.getChild("shell");
 		this.qzj = this.xzyt.getChild("qzj");
-		this.hub_plate_0 = this.xzyt.getChild("hub_plate_0");
-		this.hub_plate_1 = this.xzyt.getChild("hub_plate_1");
-		this.hub_plate_2 = this.xzyt.getChild("hub_plate_2");
 	}
 
 	public static LayerDefinition createBodyLayer() {
