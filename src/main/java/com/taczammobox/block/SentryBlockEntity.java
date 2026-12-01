@@ -56,18 +56,24 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
 
     public SentryBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SENTRY.get(), pos, state);
+        this.energyKey = energyKeyFor(state);
         this.feBuffer = new com.taczammobox.util.EnergyBuffer(
-                com.taczammobox.util.FePower.capacityFor(energyKeyFor(state), false));
+                com.taczammobox.util.FePower.capacityFor(this.energyKey, false));
     }
 
     /** FE buffer; unused while energy is disabled in the config. */
     private final com.taczammobox.util.EnergyBuffer feBuffer;
+    /** Config key of this variant, resolved once instead of every tick. */
+    private final String energyKey;
 
     private static String energyKeyFor(BlockState state) {
-        if (state.getBlock() instanceof SentryBlock block) {
-            return block.variant().name().toLowerCase(java.util.Locale.ROOT);
-        }
-        return "neutral";
+        SentryVariant variant = state.getBlock() instanceof SentryBlock block
+                ? block.variant() : SentryVariant.NEUTRAL;
+        return switch (variant) {
+            case FRIENDLY -> "friendly";
+            case NEUTRAL -> "neutral";
+            case HOSTILE -> "hostile";
+        };
     }
 
     @Override
@@ -77,7 +83,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
 
     @Override
     public String energyKey() {
-        return energyKeyFor(getBlockState());
+        return this.energyKey;
     }
 
     @Override
@@ -188,7 +194,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
     private long nextFireTick;
     private net.neoforged.neoforge.common.util.FakePlayer ownShooter;
 
-    private boolean syncGun = true;
 
     @Override
     public void setStackInSlot(int slot, ItemStack stack) {
@@ -200,8 +205,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             // The renderer only learns the mounted gun through the update tag, so push it
             // right away. Waiting for a rotation update meant other players never saw the
             // gun at all - only the player who opened the GUI got it from container sync.
-            this.syncGun = true;
-            if (this.level != null && !this.level.isClientSide) {
+                if (this.level != null && !this.level.isClientSide) {
                 this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(),
                         this.getBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
             }
@@ -286,7 +290,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         this.pitch = tag.getFloat("Pitch");
         this.renderGimbal = this.gimbal;
         this.renderPitch = this.pitch;
-        this.syncGun = true;
         this.cache.clear();
         this.feBuffer.loadFe(tag, "Fe");
         CompoundTag cached = tag.getCompound("Cache");
@@ -342,6 +345,8 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
     /** Sound feedback (UN style): beep on lock, double high beep on unlock. */
     private int lastTargetId;
     private long lastBeepTick;
+    private float lastSavedGimbal;
+    private float lastSavedPitch;
     private long lockTick;
     /** Earliest tick the next lock/transfer beep may play. */
     private long nextBeepTick;
@@ -372,10 +377,10 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
 
     /** One server tick: rescan now and then, then steer the gimbal towards the target. */
     public void serverTick() {
-        if (this.level == null || this.level.isClientSide) {
+        if (!(this.level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
             return;
         }
-        long now = this.level.getGameTime();
+        long now = serverLevel.getGameTime();
         // Nobody nearby means nobody can see it fire: keep idle turrets off the CPU.
         net.minecraft.world.phys.Vec3 centre = com.taczammobox.compat.SableCompat.present()
                 ? com.taczammobox.compat.SableServer.worldCenter(this)
@@ -426,7 +431,7 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             this.playSound(com.taczammobox.registry.ModSounds.SENTRY_UNLOCK.get(), 1.0F);
             this.retargetSince = 0L;
         }
-        if (now % 40L == 0L && true) {
+        if (now % 40L == 0L) {
             this.debug(
                     "[TURRET DEBUG] pos={} gimbal={} pitch={} target={} mag={} ammo={}",
                     this.worldPosition, Math.round(net.minecraft.util.Mth.wrapDegrees(this.gimbal)),
@@ -482,20 +487,20 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
             this.lastSentPitch = this.pitch;
             // Angles go in their own slim payload: a block update would drag the gun's
             // NBT along on every tick the head turns.
-            if (this.level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingChunk(
-                        serverLevel, new net.minecraft.world.level.ChunkPos(this.worldPosition),
-                        new com.taczammobox.network.SentryAnglesPacket(
-                                this.worldPosition, this.gimbal, this.pitch, this.homeYaw));
-            }
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingChunk(
+                    serverLevel, new net.minecraft.world.level.ChunkPos(this.worldPosition),
+                    new com.taczammobox.network.SentryAnglesPacket(
+                            this.worldPosition, this.gimbal, this.pitch, this.homeYaw));
         }
-        if (now - this.lastDirtyTick >= 20L) {
+        boolean anglesMoved = Math.abs(net.minecraft.util.Mth.wrapDegrees(this.gimbal - this.lastSavedGimbal)) > 0.2F
+                || Math.abs(this.pitch - this.lastSavedPitch) > 0.2F;
+        if (anglesMoved && now - this.lastDirtyTick >= 20L) {
             this.lastDirtyTick = now;
+            this.lastSavedGimbal = this.gimbal;
+            this.lastSavedPitch = this.pitch;
             setChanged();
         }
-        if (this.level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-            simpleFire(serverLevel);
-        }
+        simpleFire(serverLevel);
     }
 
     @javax.annotation.Nullable
@@ -507,15 +512,16 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
         if (!(this.level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
             return null;
         }
+        SentryVariant variant = variant();
         // Shared per-cell scan: turrets standing together reuse one entity query.
         // Search around where the turret actually is: inside a Sable sub-level the block
         // entity sits at a far-away plot position with no entities anywhere near it.
         var scanCentre = this.muzzleWorld();
         var candidates = new java.util.ArrayList<>(com.taczammobox.util.SentryScanner.nearby(serverLevel,
                 scanCentre.x, scanCentre.y, scanCentre.z, com.taczammobox.config.SentryConfig.scanRadius));
-        candidates.removeIf(e -> !variant().canAttack(e, owner)
+        candidates.removeIf(e -> !variant.canAttack(e, owner)
                 || e instanceof com.taczammobox.entity.SentryAnchorEntity
-                || (variant() == com.taczammobox.entity.SentryVariant.NEUTRAL && isWhitelisted(e)));
+                || (variant == com.taczammobox.entity.SentryVariant.NEUTRAL && isWhitelisted(e)));
         candidates.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(
                 scanCentre.x, scanCentre.y, scanCentre.z)));
         // First pass: take the nearest target that no other turret has claimed.
@@ -1108,25 +1114,6 @@ public class SentryBlockEntity extends BlockEntity implements IItemHandlerModifi
     }
 
     /** Developer diagnostics: compiled away when {@link com.taczammobox.util.Debug#ON} is false. */
-    /** Pushes the current gun to nearby clients (used after any gun slot write). */
-    private void syncGunNow() {
-        if (this.level == null || this.level.isClientSide) {
-            return;
-        }
-        this.syncGun = true;
-        this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(),
-                this.getBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
-    }
-
-    /**
-     * Marks the gun for the next {@link #getUpdateTag(HolderLookup.Provider)} so a player
-     * who only starts tracking this chunk later still receives it; see
-     * {@code SentryChunkSync}.
-     */
-    public void markGunDirty() {
-        this.syncGun = true;
-    }
-
     private void debug(String message, Object... args) {
         if (com.taczammobox.util.Debug.ON) {
             com.taczammobox.TaczAmmoBoxMod.LOGGER.info(message, args);

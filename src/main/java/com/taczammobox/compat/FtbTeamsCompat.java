@@ -30,8 +30,9 @@ public final class FtbTeamsCompat {
         if (initialised) {
             return teamManager != null;
         }
-        initialised = true;
         if (!ModList.get().isLoaded("ftbteams")) {
+            // No FTB Teams at all: latch that answer, there is nothing to retry.
+            initialised = true;
             return false;
         }
         try {
@@ -42,7 +43,10 @@ public final class FtbTeamsCompat {
             }
             Object managerLoaded = api.getClass().getMethod("isManagerLoaded").invoke(api);
             if (!(managerLoaded instanceof Boolean loaded) || !loaded) {
-                return false;   // client side, or the server manager is not up yet
+                // The server manager is not up yet (or this is the client). Do NOT latch
+                // this as final: the next call must be allowed to retry, otherwise a
+                // sentry would shoot its owner's teammates for the whole session.
+                return false;
             }
             teamManager = api.getClass().getMethod("getManager").invoke(api);
             if (teamManager == null) {
@@ -50,6 +54,7 @@ public final class FtbTeamsCompat {
             }
             arePlayersInSameTeam = teamManager.getClass()
                     .getMethod("arePlayersInSameTeam", UUID.class, UUID.class);
+            initialised = true;   // latch only a definite success
             return true;
         } catch (Throwable ignored) {
             teamManager = null;

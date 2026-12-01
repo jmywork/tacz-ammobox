@@ -29,8 +29,11 @@ public final class EnergySettings {
     private static final int DEFAULT_PER_SHOT = 8;
     private static final String[] MACHINES = {MACHINE_PACKER, MACHINE_LOADER, MACHINE_ASSEMBLER};
     private static final String[] SENTRIES = {SENTRY_FRIENDLY, SENTRY_NEUTRAL, SENTRY_HOSTILE};
+    /** Pre-allocated fallbacks: the hot path must not allocate a record when a key is missing. */
+    private static final Entry DEFAULT_MACHINE = new Entry(DEFAULT_CAPACITY, DEFAULT_PER_TICK, 0);
+    private static final Entry DEFAULT_SENTRY = new Entry(DEFAULT_CAPACITY, 0, DEFAULT_PER_SHOT);
     private static final Map<String, Entry> ENTRIES = new LinkedHashMap<>();
-    private static boolean loaded;
+    private static volatile boolean loaded;
 
     private EnergySettings() {
     }
@@ -113,13 +116,19 @@ public final class EnergySettings {
     }
 
     public static Entry machine(String key) {
-        ensureLoaded();
-        return ENTRIES.getOrDefault(key, new Entry(DEFAULT_CAPACITY, DEFAULT_PER_TICK, 0));
+        if (!loaded) {
+            load();
+        }
+        Entry entry = ENTRIES.get(key);
+        return entry == null ? DEFAULT_MACHINE : entry;
     }
 
     public static Entry sentry(String key) {
-        ensureLoaded();
-        return ENTRIES.getOrDefault(key, new Entry(DEFAULT_CAPACITY, 0, DEFAULT_PER_SHOT));
+        if (!loaded) {
+            load();
+        }
+        Entry entry = ENTRIES.get(key);
+        return entry == null ? DEFAULT_SENTRY : entry;
     }
 
     /** Short readable form for /taczammobox doctor. */

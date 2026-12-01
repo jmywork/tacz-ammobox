@@ -426,14 +426,8 @@ public final class AmmoBoxHelper {
         IItemHandler main = new InvWrapper(player.getInventory());
         handlers.add(main);
 
-        List<IItemHandler> curiosHandlers = new ArrayList<>();
         if (ModList.get().isLoaded("curios")) {
-            java.util.List.<net.neoforged.neoforge.items.IItemHandler>of();
-            for (IItemHandler curios : curiosHandlers) {
-                if (!handlers.contains(curios)) {
-                    handlers.add(curios);
-                }
-            }
+            com.taczammobox.compat.CuriosCompat.addEquipped(player, handlers);
         }
 
         boolean containerOpen = player.containerMenu != null && player.containerMenu != player.inventoryMenu;
@@ -483,7 +477,7 @@ public final class AmmoBoxHelper {
 
         List<IItemHandler> curiosHandlers = new ArrayList<>();
         if (ModList.get().isLoaded("curios")) {
-            java.util.List.<net.neoforged.neoforge.items.IItemHandler>of();
+            com.taczammobox.compat.CuriosCompat.addEquipped(player, curiosHandlers);
         }
 
         ContainerSlotHandler openContainer = null;
@@ -571,7 +565,7 @@ public final class AmmoBoxHelper {
 
         List<IItemHandler> extras = new ArrayList<>();
         if (ModList.get().isLoaded("curios")) {
-            java.util.List.<net.neoforged.neoforge.items.IItemHandler>of();
+            com.taczammobox.compat.CuriosCompat.addEquipped(player, extras);
         }
         for (IItemHandler handler : extras) {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
